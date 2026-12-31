@@ -1,5 +1,5 @@
 import { Check, Mail, MessageSquare, Pencil, Phone, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   useDemoWorkflow,
   type AppointmentEditDraft,
@@ -26,6 +26,48 @@ export default function AppointmentDetailDrawer() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [editDraft, setEditDraft] = useState<AppointmentEditDraft | null>(null);
   const [busy, setBusy] = useState(false);
+  const [localOperators, setLocalOperators] = useState<
+    Array<{ id: string; name: string }>
+  >([]);
+
+  useEffect(() => {
+    void window.novaBeauty?.cloud
+      ?.listOperators()
+      .then((result) => {
+        if (!result.ok) return;
+        setLocalOperators(
+          result.data
+            .filter((op) => {
+              const status = op.status.trim().toLowerCase();
+              return (
+                (op.name.trim() || op.email.trim()) &&
+                status !== "inattivo" &&
+                status !== "disattivo" &&
+                status !== "disabled"
+              );
+            })
+            .map((op) => ({ id: op.id, name: op.name.trim() || op.email.trim() }))
+        );
+      })
+      .catch(() => undefined);
+  }, [detailApptId]);
+
+  // Operatrici reali + assegnazione corrente (mai perderla salvando).
+  const operatorOptions = useMemo(() => {
+    const byKey = new Map<string, { id: string; name: string }>();
+    for (const op of localOperators) byKey.set(op.id || op.name, op);
+    if (appt?.operator.trim() && ![...byKey.values()].some((op) => op.name === appt.operator)) {
+      byKey.set(appt.operatorId || appt.operator, {
+        id: appt.operatorId ?? "",
+        name: appt.operator
+      });
+    }
+    if (byKey.size === 0) {
+      byKey.set("Fabio", { id: "", name: "Fabio" });
+      byKey.set("Laura", { id: "", name: "Laura" });
+    }
+    return [...byKey.values()].sort((a, b) => a.name.localeCompare(b.name, "it"));
+  }, [appt, localOperators]);
 
   const openEdit = () => {
     if (!appt) return;
@@ -35,6 +77,7 @@ export default function AppointmentDetailDrawer() {
       phone: appt.phone,
       email: appt.email,
       operator: appt.operator,
+      operatorId: appt.operatorId,
       cabin: appt.cabin,
       service: appt.service,
       dateIso: appt.dateIso && isValidDateIso(appt.dateIso) ? appt.dateIso : dateIsoFromOffset(appt.dayOffset),
@@ -204,11 +247,24 @@ export default function AppointmentDetailDrawer() {
                 <span className="nb-drawerFieldLabel">Operatore</span>
                 <select
                   className="nb-drawerInput"
-                  value={editDraft.operator}
-                  onChange={(e) => setEditDraft({ ...editDraft, operator: e.target.value })}
+                  value={editDraft.operatorId || editDraft.operator}
+                  onChange={(e) => {
+                    const chosen =
+                      operatorOptions.find(
+                        (op) => (op.id || op.name) === e.target.value
+                      ) ?? operatorOptions[0];
+                    setEditDraft({
+                      ...editDraft,
+                      operator: chosen.name,
+                      operatorId: chosen.id || undefined
+                    });
+                  }}
                 >
-                  <option value="Fabio">Fabio</option>
-                  <option value="Laura">Laura</option>
+                  {operatorOptions.map((op) => (
+                    <option key={op.id || op.name} value={op.id || op.name}>
+                      {op.name}
+                    </option>
+                  ))}
                 </select>
               </label>
               <label className="nb-drawerField">
