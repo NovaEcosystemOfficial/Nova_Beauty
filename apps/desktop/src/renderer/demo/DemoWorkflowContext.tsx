@@ -47,6 +47,13 @@ import {
 } from "../data/suppliersApi";
 import { getCenter, loadSampleDataRemote, updateCenter } from "../data/studioApi";
 import type { ClientListQuery, ClientSort } from "../../models/Client";
+import {
+  dateIsoFromOffset,
+  dayOffsetFromDateIso,
+  isValidDateIso,
+  italianDateLabel,
+  todayIsoRome
+} from "../../core/date";
 
 export type ApptStatus = "confermato" | "da_confermare" | "completato" | "annullato";
 
@@ -122,6 +129,7 @@ export type AppointmentEditDraft = {
   operator: string;
   cabin: string;
   service: string;
+  dateIso: string;
   dateLabel: string;
   timeLabel: string;
   durationMin: number;
@@ -152,6 +160,7 @@ export type NewAppointmentDraft = {
   cabin: string;
   service: string;
   serviceId?: string;
+  dateIso: string;
   dateLabel: string;
   timeLabel: string;
   durationMin: number;
@@ -317,6 +326,7 @@ type DemoWorkflowValue = {
   sampleRevision: number;
   newApptDrawerOpen: boolean;
   newApptClientId: string | null;
+  newApptDateIso: string;
   newClientWizardOpen: boolean;
   lastCreatedClientId: string | null;
   detailApptId: string | null;
@@ -324,7 +334,7 @@ type DemoWorkflowValue = {
   navRequest: { key: DesktopNavKey; token: number } | null;
   inventoryFocusCode: string | null;
   supplierFocusKey: string | null;
-  openNewAppointment: (clientId?: string | null) => void;
+  openNewAppointment: (clientId?: string | null, dateIso?: string) => void;
   closeNewAppointment: () => void;
   setNewApptClientId: (clientId: string | null) => void;
   openNewClientWizard: () => void;
@@ -519,7 +529,7 @@ const INITIAL_APPOINTMENTS: WorkflowAppointment[] = [
     service: "Pulizia viso deep",
     operator: "Fabio",
     cabin: "Cabina 1",
-    dateLabel: "Mer 5 ago 2026",
+    dateLabel: italianDateLabel(dateIsoFromOffset(0)),
     timeLabel: "09:00",
     startMin: 60,
     durationMin: 60,
@@ -539,7 +549,7 @@ const INITIAL_APPOINTMENTS: WorkflowAppointment[] = [
     service: "Massaggio rilassante",
     operator: "Fabio",
     cabin: "Cabina 1",
-    dateLabel: "Mer 5 ago 2026",
+    dateLabel: italianDateLabel(dateIsoFromOffset(0)),
     timeLabel: "11:30",
     startMin: 210,
     durationMin: 60,
@@ -559,7 +569,7 @@ const INITIAL_APPOINTMENTS: WorkflowAppointment[] = [
     service: "Epilazione gambe",
     operator: "Laura",
     cabin: "Cabina 2",
-    dateLabel: "Mer 5 ago 2026",
+    dateLabel: italianDateLabel(dateIsoFromOffset(0)),
     timeLabel: "14:15",
     startMin: 375,
     durationMin: 45,
@@ -579,7 +589,7 @@ const INITIAL_APPOINTMENTS: WorkflowAppointment[] = [
     service: "Trucco permanente",
     operator: "Fabio",
     cabin: "Cabina 1",
-    dateLabel: "Mer 5 ago 2026",
+    dateLabel: italianDateLabel(dateIsoFromOffset(0)),
     timeLabel: "16:00",
     startMin: 480,
     durationMin: 90,
@@ -599,7 +609,7 @@ const INITIAL_APPOINTMENTS: WorkflowAppointment[] = [
     service: "Consulenza nuova cliente",
     operator: "Laura",
     cabin: "Cabina 3",
-    dateLabel: "Mer 5 ago 2026",
+    dateLabel: italianDateLabel(dateIsoFromOffset(0)),
     timeLabel: "10:00",
     startMin: 120,
     durationMin: 30,
@@ -619,7 +629,7 @@ const INITIAL_APPOINTMENTS: WorkflowAppointment[] = [
     service: "Manicure spa",
     operator: "Laura",
     cabin: "Cabina 2",
-    dateLabel: "Mer 5 ago 2026",
+    dateLabel: italianDateLabel(dateIsoFromOffset(0)),
     timeLabel: "13:00",
     startMin: 300,
     durationMin: 45,
@@ -639,7 +649,7 @@ const INITIAL_APPOINTMENTS: WorkflowAppointment[] = [
     service: "Pressoterapia",
     operator: "Fabio",
     cabin: "Cabina 2",
-    dateLabel: "Gio 6 ago 2026",
+    dateLabel: italianDateLabel(dateIsoFromOffset(1)),
     timeLabel: "09:30",
     startMin: 90,
     durationMin: 45,
@@ -659,7 +669,7 @@ const INITIAL_APPOINTMENTS: WorkflowAppointment[] = [
     service: "Peeling enzimatico",
     operator: "Laura",
     cabin: "Cabina 1",
-    dateLabel: "Ven 7 ago 2026",
+    dateLabel: italianDateLabel(dateIsoFromOffset(2)),
     timeLabel: "11:00",
     startMin: 180,
     durationMin: 60,
@@ -672,12 +682,7 @@ const INITIAL_APPOINTMENTS: WorkflowAppointment[] = [
   }
 ];
 
-const INITIAL_ACTIVITIES: ActivityItem[] = [
-  { id: "act1", time: "09:00", text: "Nuovo cliente creato" },
-  { id: "act2", time: "09:15", text: "Appuntamento prenotato" },
-  { id: "act3", time: "10:30", text: "Pagamento registrato" },
-  { id: "act4", time: "11:00", text: "Prodotto scaricato" }
-];
+const INITIAL_ACTIVITIES: ActivityItem[] = [];
 
 function initialsFromName(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -699,17 +704,10 @@ function operatorIdFromName(name: string): string {
   return `op-${n.replace(/\s+/g, "-")}`;
 }
 
-function dateIsoFromDayOffset(dayOffset: number): string {
-  const day = 5 + dayOffset;
-  return `2026-08-${String(day).padStart(2, "0")}`;
-}
-
 function inferDateIso(dateLabel: string, dayOffset = 0): string {
-  const m = /(\d{1,2})\s+ago\s+(\d{4})/i.exec(dateLabel);
-  if (m) return `${m[2]}-08-${String(Number(m[1])).padStart(2, "0")}`;
   const iso = /^(\d{4}-\d{2}-\d{2})/.exec(dateLabel.trim());
-  if (iso) return iso[1];
-  return dateIsoFromDayOffset(dayOffset);
+  if (iso && isValidDateIso(iso[1])) return iso[1];
+  return dateIsoFromOffset(dayOffset);
 }
 
 function nowTimeLabel(): string {
@@ -745,6 +743,7 @@ export function DemoWorkflowProvider({ children }: { children: ReactNode }) {
   const centerRef = useRef<CenterProfile>(DEFAULT_CENTER_PROFILE);
   const [newApptDrawerOpen, setNewApptDrawerOpen] = useState(false);
   const [newApptClientId, setNewApptClientId] = useState<string | null>(null);
+  const [newApptDateIso, setNewApptDateIso] = useState<string>(() => todayIsoRome());
   const [newClientWizardOpen, setNewClientWizardOpen] = useState(false);
   const [lastCreatedClientId, setLastCreatedClientId] = useState<string | null>(null);
   const [detailApptId, setDetailApptId] = useState<string | null>(null);
@@ -828,8 +827,9 @@ export function DemoWorkflowProvider({ children }: { children: ReactNode }) {
     }, 1800);
   }, []);
 
-  const openNewAppointment = useCallback((clientId?: string | null) => {
+  const openNewAppointment = useCallback((clientId?: string | null, dateIso?: string) => {
     setNewApptClientId(clientId ?? null);
+    setNewApptDateIso(dateIso && isValidDateIso(dateIso) ? dateIso : todayIsoRome());
     setNewApptDrawerOpen(true);
   }, []);
 
@@ -1348,7 +1348,8 @@ export function DemoWorkflowProvider({ children }: { children: ReactNode }) {
 
   const bookAppointment = useCallback(
     async (draft: NewAppointmentDraft) => {
-      const dayOffset = 0;
+      const dateIso = isValidDateIso(draft.dateIso) ? draft.dateIso : todayIsoRome();
+      const dayOffset = dayOffsetFromDateIso(dateIso);
       const startMin = parseTimeToStartMin(draft.timeLabel);
       const serviceMatch = draft.serviceId
         ? services.find((s) => s.id === draft.serviceId)
@@ -1362,8 +1363,8 @@ export function DemoWorkflowProvider({ children }: { children: ReactNode }) {
         operatorName: draft.operator,
         title: draft.service,
         cabin: draft.cabin,
-        dateIso: inferDateIso(draft.dateLabel, dayOffset),
-        dateLabel: draft.dateLabel,
+        dateIso,
+        dateLabel: italianDateLabel(dateIso),
         startTime: draft.timeLabel,
         timeLabel: draft.timeLabel,
         durationMin: draft.durationMin,
@@ -1392,7 +1393,10 @@ export function DemoWorkflowProvider({ children }: { children: ReactNode }) {
       setClients((prev) =>
         prev.map((c) =>
           c.id === draft.clientId
-            ? { ...c, nextAppointment: `Oggi · ${draft.timeLabel}` }
+            ? {
+                ...c,
+                nextAppointment: `${dayOffset === 0 ? "Oggi" : italianDateLabel(dateIso)} · ${draft.timeLabel}`
+              }
             : c
         )
       );
@@ -1416,7 +1420,10 @@ export function DemoWorkflowProvider({ children }: { children: ReactNode }) {
 
   const updateAppointment = useCallback(
     async (id: string, draft: AppointmentEditDraft) => {
-      const dayOffset = draft.dayOffset ?? 0;
+      const dateIso = isValidDateIso(draft.dateIso)
+        ? draft.dateIso
+        : inferDateIso(draft.dateLabel, draft.dayOffset ?? 0);
+      const dayOffset = dayOffsetFromDateIso(dateIso);
       const startMin = parseTimeToStartMin(draft.timeLabel);
       const serviceMatch = services.find((s) => s.name === draft.service);
       const result = await updateAppointmentRemote({
@@ -1429,8 +1436,8 @@ export function DemoWorkflowProvider({ children }: { children: ReactNode }) {
         operatorName: draft.operator,
         title: draft.service,
         cabin: draft.cabin,
-        dateIso: inferDateIso(draft.dateLabel, dayOffset),
-        dateLabel: draft.dateLabel,
+        dateIso,
+        dateLabel: italianDateLabel(dateIso),
         startTime: draft.timeLabel,
         timeLabel: draft.timeLabel,
         durationMin: draft.durationMin,
@@ -1608,6 +1615,7 @@ export function DemoWorkflowProvider({ children }: { children: ReactNode }) {
       sampleRevision,
       newApptDrawerOpen,
       newApptClientId,
+      newApptDateIso,
       newClientWizardOpen,
       lastCreatedClientId,
       detailApptId,
@@ -1680,6 +1688,7 @@ export function DemoWorkflowProvider({ children }: { children: ReactNode }) {
       sampleRevision,
       newApptDrawerOpen,
       newApptClientId,
+      newApptDateIso,
       newClientWizardOpen,
       lastCreatedClientId,
       detailApptId,

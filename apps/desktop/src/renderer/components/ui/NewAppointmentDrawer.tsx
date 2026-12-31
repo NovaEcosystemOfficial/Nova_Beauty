@@ -4,6 +4,7 @@ import NewClientDrawer from "./NewClientDrawer";
 import NewServiceDrawer from "./NewServiceDrawer";
 import RightDrawer from "./RightDrawer";
 import SearchCombobox from "./SearchCombobox";
+import { isValidDateIso, italianDateLabel, todayIsoRome } from "../../../core/date";
 
 const OPERATORS = ["Fabio", "Laura"];
 const CABINS = ["Cabina 1", "Cabina 2", "Cabina 3"];
@@ -13,6 +14,7 @@ export default function NewAppointmentDrawer() {
   const {
     newApptDrawerOpen,
     newApptClientId,
+    newApptDateIso,
     setNewApptClientId,
     closeNewAppointment,
     bookAppointment,
@@ -25,6 +27,7 @@ export default function NewAppointmentDrawer() {
   const [operator, setOperator] = useState(OPERATORS[0]);
   const [cabin, setCabin] = useState(CABINS[0]);
   const [serviceId, setServiceId] = useState<string | null>(null);
+  const [dateIso, setDateIso] = useState(() => todayIsoRome());
   const [timeLabel, setTimeLabel] = useState("17:30");
   const [notes, setNotes] = useState("");
   const [clientDrawerOpen, setClientDrawerOpen] = useState(false);
@@ -40,6 +43,7 @@ export default function NewAppointmentDrawer() {
       setCabin(CABINS[0]);
       const firstActive = servicesRef.current.find((s) => s.active) ?? servicesRef.current[0];
       setServiceId(firstActive?.id ?? null);
+      setDateIso(isValidDateIso(newApptDateIso) ? newApptDateIso : todayIsoRome());
       setTimeLabel("17:30");
       setNotes("");
       setClientDrawerOpen(false);
@@ -50,7 +54,7 @@ export default function NewAppointmentDrawer() {
       setServiceDrawerOpen(false);
     }
     wasOpen.current = newApptDrawerOpen;
-  }, [newApptDrawerOpen]);
+  }, [newApptDrawerOpen, newApptDateIso]);
 
   useEffect(() => {
     if (!newApptDrawerOpen) return;
@@ -84,7 +88,7 @@ export default function NewAppointmentDrawer() {
     [services]
   );
 
-  const canBook = Boolean(client && service);
+  const canBook = Boolean(client && service && isValidDateIso(dateIso));
   const stackedOpen = clientDrawerOpen || serviceDrawerOpen;
 
   return (
@@ -112,7 +116,8 @@ export default function NewAppointmentDrawer() {
                 cabin,
                 service: service.name,
                 serviceId: service.id,
-                dateLabel: "Mer 5 ago 2026",
+                dateIso,
+                dateLabel: italianDateLabel(dateIso),
                 timeLabel,
                 durationMin: service.durationMin,
                 price: service.price,
@@ -176,7 +181,14 @@ export default function NewAppointmentDrawer() {
 
           <div className="nb-drawerRow2">
             <Field label="Data">
-              <input className="nb-drawerInput" value="Mer 5 ago 2026" readOnly />
+              <input
+                className="nb-drawerInput"
+                type="date"
+                value={dateIso}
+                onChange={(e) => setDateIso(e.target.value)}
+                required
+                aria-label="Data appuntamento"
+              />
             </Field>
             <Field label="Ora">
               <select

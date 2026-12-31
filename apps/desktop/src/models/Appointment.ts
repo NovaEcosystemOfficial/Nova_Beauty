@@ -28,7 +28,7 @@ export type AppointmentData = EntityTimestamps & {
   cabin: string;
   /** Data calendario YYYY-MM-DD. */
   dateIso: string;
-  /** Etichetta data UI (es. "Mer 5 ago 2026"). */
+  /** Etichetta data UI (es. "Gio 31 dic 2026"). */
   dateLabel: string;
   /** Ora inizio HH:MM. */
   startTime: string;

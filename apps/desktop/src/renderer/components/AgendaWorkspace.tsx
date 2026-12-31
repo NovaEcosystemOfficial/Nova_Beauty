@@ -22,6 +22,7 @@ import {
   type WorkflowAppointment
 } from "../demo/DemoWorkflowContext";
 import ClientSheetDrawer from "./ui/ClientSheetDrawer";
+import { dateIsoFromOffset, isValidDateIso, todayIsoRome } from "../../core/date";
 
 type AgendaView = "giorno" | "settimana";
 type DemoAppointment = WorkflowAppointment;
@@ -37,8 +38,8 @@ const DAY_START = 8 * 60;
 const DAY_END = 20 * 60;
 const SLOT_MIN = 30;
 const SLOT_PX = 44;
-// Data base = oggi (mezzanotte locale): dayOffset 0 è la giornata corrente.
-const BASE_DATE = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; })();
+// Data base = oggi Europe/Rome: dayOffset 0 è la giornata corrente.
+const BASE_DATE = (() => { const [y, m, d] = todayIsoRome().split("-").map(Number); return new Date(y, m - 1, d); })();
 
 const STATUS_LABEL: Record<ApptStatus, string> = {
   confermato: "Confermato",
@@ -287,6 +288,7 @@ export default function AgendaWorkspace() {
       operator: selected.operator,
       cabin: selected.cabin,
       service: selected.service,
+      dateIso: selected.dateIso && isValidDateIso(selected.dateIso) ? selected.dateIso : dateIsoFromOffset(selected.dayOffset),
       dateLabel: selected.dateLabel,
       timeLabel: selected.timeLabel,
       durationMin: selected.durationMin,
@@ -487,7 +489,7 @@ export default function AgendaWorkspace() {
                   openAppointmentDetail(selected.id);
                   openCompleteDialog();
                 }}
-                onNewAppointment={() => openNewAppointment(selected.clientId)}
+                onNewAppointment={() => openNewAppointment(selected.clientId, dateIsoFromOffset(focusOffset))}
                 onEdit={openEdit}
                 onDelete={() => setDeleteOpen(true)}
               />
@@ -538,6 +540,17 @@ export default function AgendaWorkspace() {
             <h2 className="nb-dialogTitle">Modifica appuntamento</h2>
             <p className="nb-dialogSub">{selected.client}</p>
             <div className="nb-drawerForm">
+              <label className="nb-drawerField">
+                <span className="nb-drawerFieldLabel">Data</span>
+                <input
+                  className="nb-drawerInput"
+                  type="date"
+                  value={editDraft.dateIso}
+                  onChange={(e) => setEditDraft({ ...editDraft, dateIso: e.target.value })}
+                  required
+                  aria-label="Data appuntamento"
+                />
+              </label>
               <label className="nb-drawerField">
                 <span className="nb-drawerFieldLabel">Ora</span>
                 <input

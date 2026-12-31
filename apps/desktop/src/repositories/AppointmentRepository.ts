@@ -516,13 +516,15 @@ function operatorIdFromName(name: string): string {
 }
 
 function inferDateIsoFromLabel(label: string): string {
-  // Demo labels: "Mer 5 ago 2026", "Gio 6 ago 2026", "Ven 7 ago 2026"
-  const m = /(\d{1,2})\s+ago\s+(\d{4})/i.exec(label);
-  if (m) {
-    return `${m[2]}-08-${String(Number(m[1])).padStart(2, "0")}`;
-  }
   const iso = /^(\d{4}-\d{2}-\d{2})/.exec(label.trim());
-  return iso ? iso[1] : "";
+  if (iso) return iso[1];
+  const months: Record<string, string> = {
+    gen: "01", feb: "02", mar: "03", apr: "04", mag: "05", giu: "06",
+    lug: "07", ago: "08", set: "09", ott: "10", nov: "11", dic: "12"
+  };
+  const m = /(\d{1,2})\s+(gen|feb|mar|apr|mag|giu|lug|ago|set|ott|nov|dic)\w*\s+(\d{4})/i.exec(label);
+  if (!m) return "";
+  return `${m[3]}-${months[m[2].toLowerCase()]}-${String(Number(m[1])).padStart(2, "0")}`;
 }
 
 function errorMessage(error: unknown): string {

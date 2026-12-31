@@ -193,6 +193,9 @@ export default function DemoDashboard() {
       <div className="nb-middleGrid">
         <Panel title="Agenda di oggi" caption="Timeline operativa" icon={CalendarDays} action="Apri agenda">
           <div className="nb-timeline">
+            {todayVisible.length === 0 ? (
+              <p className="nb-clientSheetEmptyInline">Nessun appuntamento oggi.</p>
+            ) : null}
             {todayVisible.map((row) => (
               <div key={row.id} className={clsx("nb-timelineItem", row.isNew && "isAppear")}>
                 <div className="nb-timelineRail" aria-hidden="true">
@@ -225,6 +228,9 @@ export default function DemoDashboard() {
 
         <Panel title="Timeline attività" caption="Attività recenti" icon={Activity} action="Vedi tutte">
           <div className="nb-activityFeed">
+            {activities.length === 0 ? (
+              <p className="nb-clientSheetEmptyInline">Nessuna attività recente in questa sessione.</p>
+            ) : null}
             {activities.map((row) => (
               <div key={row.id} className={clsx("nb-activityFeedItem", row.isNew && "isAppear")}>
                 <span className="nb-activityFeedTime">{row.time}</span>

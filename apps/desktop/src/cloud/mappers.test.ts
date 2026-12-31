@@ -216,6 +216,17 @@ describe("appuntamenti", () => {
     });
   });
 
+  it("conserva la data scelta nel quick create verso il cloud", () => {
+    const cloud = localRowToCloud("appointments", {
+      ...row,
+      date_iso: "2027-01-15",
+      start_time: "17:30",
+      end_time: "18:30"
+    });
+    expect(cloud.date).toBe("2027-01-15T16:30:00.000Z");
+    expect(cloud.startTime).toBe("17:30");
+  });
+
   it("cloud -> locale ricava date_iso/start_min/date_label", () => {
     const cloud = localRowToCloud("appointments", row);
     const cols = cloudDocToLocalColumns("appointments", { id: "a1", ...cloud });

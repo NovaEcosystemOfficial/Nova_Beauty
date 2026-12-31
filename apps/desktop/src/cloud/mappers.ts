@@ -162,7 +162,7 @@ export function addMinutesToClock(clock: string, minutes: number): string {
   return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
 }
 
-/** Etichetta data UI italiana, es. "Mer 5 ago 2026". */
+/** Etichetta data UI italiana, es. "Gio 31 dic 2026". */
 export function italianDateLabel(dateIso: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateIso.trim());
   if (!m) return "";

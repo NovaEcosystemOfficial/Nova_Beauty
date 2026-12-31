@@ -195,3 +195,11 @@ npm run dev
 
 Verifica nei log `DataEngine ready`, poi apri **Impostazioni → Account** e
 accedi con email e password della titolare.
+
+### Data appuntamento modificabile
+
+Nel quick create **Nuovo appuntamento** il campo **Data** è un selettore data
+modificabile: parte da oggi (Europe/Rome), oppure dal giorno selezionato in
+agenda quando il drawer viene aperto da lì. La data scelta viene salvata come
+`dateIso` in SQLite e sincronizzata nel cloud con l'orario Europe/Rome; anche
+la modifica appuntamento da agenda/dettaglio permette di cambiare giorno.

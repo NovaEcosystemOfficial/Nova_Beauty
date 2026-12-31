@@ -3,6 +3,7 @@
  * Sprint 3: solo main process.
  */
 import { nowIso } from "../core/types";
+import { dateIsoFromOffset, italianDateLabel } from "../core/date";
 import {
   AppointmentModel,
   computeEndTime,
@@ -34,8 +35,6 @@ type SeedRow = {
   operatorId: string;
   operatorName: string;
   cabin: string;
-  dateIso: string;
-  dateLabel: string;
   startTime: string;
   durationMin: number;
   dayOffset: number;
@@ -60,8 +59,6 @@ const DEMO_SEED: SeedRow[] = [
     operatorId: "op-fabio",
     operatorName: "Fabio",
     cabin: "Cabina 1",
-    dateIso: "2026-08-05",
-    dateLabel: "Mer 5 ago 2026",
     startTime: "09:00",
     durationMin: 60,
     dayOffset: 0,
@@ -83,8 +80,6 @@ const DEMO_SEED: SeedRow[] = [
     operatorId: "op-fabio",
     operatorName: "Fabio",
     cabin: "Cabina 1",
-    dateIso: "2026-08-05",
-    dateLabel: "Mer 5 ago 2026",
     startTime: "11:30",
     durationMin: 60,
     dayOffset: 0,
@@ -106,8 +101,6 @@ const DEMO_SEED: SeedRow[] = [
     operatorId: "op-laura",
     operatorName: "Laura",
     cabin: "Cabina 2",
-    dateIso: "2026-08-05",
-    dateLabel: "Mer 5 ago 2026",
     startTime: "14:15",
     durationMin: 45,
     dayOffset: 0,
@@ -129,8 +122,6 @@ const DEMO_SEED: SeedRow[] = [
     operatorId: "op-fabio",
     operatorName: "Fabio",
     cabin: "Cabina 1",
-    dateIso: "2026-08-05",
-    dateLabel: "Mer 5 ago 2026",
     startTime: "16:00",
     durationMin: 90,
     dayOffset: 0,
@@ -152,8 +143,6 @@ const DEMO_SEED: SeedRow[] = [
     operatorId: "op-laura",
     operatorName: "Laura",
     cabin: "Cabina 3",
-    dateIso: "2026-08-05",
-    dateLabel: "Mer 5 ago 2026",
     startTime: "10:00",
     durationMin: 30,
     dayOffset: 0,
@@ -175,8 +164,6 @@ const DEMO_SEED: SeedRow[] = [
     operatorId: "op-laura",
     operatorName: "Laura",
     cabin: "Cabina 2",
-    dateIso: "2026-08-05",
-    dateLabel: "Mer 5 ago 2026",
     startTime: "13:00",
     durationMin: 45,
     dayOffset: 0,
@@ -198,8 +185,6 @@ const DEMO_SEED: SeedRow[] = [
     operatorId: "op-fabio",
     operatorName: "Fabio",
     cabin: "Cabina 2",
-    dateIso: "2026-08-06",
-    dateLabel: "Gio 6 ago 2026",
     startTime: "09:30",
     durationMin: 45,
     dayOffset: 1,
@@ -221,8 +206,6 @@ const DEMO_SEED: SeedRow[] = [
     operatorId: "op-laura",
     operatorName: "Laura",
     cabin: "Cabina 1",
-    dateIso: "2026-08-07",
-    dateLabel: "Ven 7 ago 2026",
     startTime: "11:00",
     durationMin: 60,
     dayOffset: 2,
@@ -268,8 +251,8 @@ export class AppointmentService {
       operatorName: d.operatorName,
       title: d.serviceName,
       cabin: d.cabin,
-      dateIso: d.dateIso,
-      dateLabel: d.dateLabel,
+      dateIso: dateIsoFromOffset(d.dayOffset),
+      dateLabel: italianDateLabel(dateIsoFromOffset(d.dayOffset)),
       startTime: d.startTime,
       endTime: computeEndTime(d.startTime, d.durationMin),
       timeLabel: d.startTime,

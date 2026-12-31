@@ -19,16 +19,16 @@ import { useDemoWorkflow } from "../demo/DemoWorkflowContext";
 
 const SOFTWARE_FACTS = [
   { label: "Versione", value: "0.1.0" },
-  { label: "Build", value: "2026.08.05-desktop" },
-  { label: "Canale", value: "Demo UI" },
-  { label: "Release", value: "Sprint 21" },
-  { label: "Ultimo aggiornamento", value: "5 ago 2026" },
+  { label: "Build", value: "Desktop" },
+  { label: "Canale", value: "Desktop" },
+  { label: "Release", value: "0.1.0" },
+  { label: "Ultimo aggiornamento", value: "Non disponibile" },
   { label: "Licenza", value: "Community Edition" },
-  { label: "Database", value: "Locale · demo" },
-  { label: "Operatori", value: "3" },
-  { label: "Clienti", value: "248" },
-  { label: "Appuntamenti", value: "1.124" },
-  { label: "Storage", value: "1,2 GB / 10 GB" }
+  { label: "Database", value: "Locale SQLite" },
+  { label: "Operatori", value: "Vedi Studio" },
+  { label: "Clienti", value: "Vedi Clienti" },
+  { label: "Appuntamenti", value: "Vedi Agenda" },
+  { label: "Storage", value: "Locale" }
 ];
 
 const DOCS = ["Guide", "FAQ", "Primi passi", "Tutorial", "Centro assistenza"];
@@ -119,8 +119,8 @@ export default function InfoSupportCenter() {
           <div className="nb-infoStatusGrid">
             <StatusFact label="Versione installata" value="0.1.0" />
             <StatusFact label="Licenza" value="Community" />
-            <StatusFact label="Ultimo aggiornamento" value="5 ago 2026" />
-            <StatusFact label="Sistema operativo" value="Windows 11 · demo" />
+            <StatusFact label="Ultimo aggiornamento" value="Non disponibile" />
+            <StatusFact label="Sistema operativo" value="Windows" />
           </div>
         </div>
         <div className="nb-infoStatusSide">

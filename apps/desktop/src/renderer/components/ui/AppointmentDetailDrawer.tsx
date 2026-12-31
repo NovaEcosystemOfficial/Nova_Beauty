@@ -6,6 +6,7 @@ import {
   type ApptStatus
 } from "../../demo/DemoWorkflowContext";
 import RightDrawer from "./RightDrawer";
+import { dateIsoFromOffset, isValidDateIso } from "../../../core/date";
 
 export default function AppointmentDetailDrawer() {
   const {
@@ -36,6 +37,7 @@ export default function AppointmentDetailDrawer() {
       operator: appt.operator,
       cabin: appt.cabin,
       service: appt.service,
+      dateIso: appt.dateIso && isValidDateIso(appt.dateIso) ? appt.dateIso : dateIsoFromOffset(appt.dayOffset),
       dateLabel: appt.dateLabel,
       timeLabel: appt.timeLabel,
       durationMin: appt.durationMin,
@@ -179,6 +181,17 @@ export default function AppointmentDetailDrawer() {
             <h2 className="nb-dialogTitle">Modifica appuntamento</h2>
             <p className="nb-dialogSub">{appt.client}</p>
             <div className="nb-drawerForm">
+              <label className="nb-drawerField">
+                <span className="nb-drawerFieldLabel">Data</span>
+                <input
+                  className="nb-drawerInput"
+                  type="date"
+                  value={editDraft.dateIso}
+                  onChange={(e) => setEditDraft({ ...editDraft, dateIso: e.target.value })}
+                  required
+                  aria-label="Data appuntamento"
+                />
+              </label>
               <label className="nb-drawerField">
                 <span className="nb-drawerFieldLabel">Ora</span>
                 <input

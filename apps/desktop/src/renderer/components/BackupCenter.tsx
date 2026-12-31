@@ -66,74 +66,7 @@ const CONTENT_ITEMS = [
   "Documenti"
 ] as const;
 
-const HISTORY: HistoryItem[] = [
-  {
-    id: "b1",
-    kind: "manuale",
-    kindLabel: "Backup Manuale",
-    date: "5 ago 2026",
-    time: "15:10",
-    size: "48,2 MB",
-    status: "successo",
-    version: "Desktop 0.1.0",
-    notes: "Eseguito da Fabio · include foto clienti"
-  },
-  {
-    id: "b2",
-    kind: "automatico",
-    kindLabel: "Backup Automatico",
-    date: "5 ago 2026",
-    time: "06:00",
-    size: "47,9 MB",
-    status: "successo",
-    version: "Desktop 0.1.0",
-    notes: "Schedulato giornaliero · 06:00"
-  },
-  {
-    id: "b3",
-    kind: "cloud",
-    kindLabel: "Backup Cloud",
-    date: "4 ago 2026",
-    time: "22:14",
-    size: "47,6 MB",
-    status: "in_corso",
-    version: "Desktop 0.1.0",
-    notes: "Upload Nova Cloud in corso"
-  },
-  {
-    id: "b4",
-    kind: "automatico",
-    kindLabel: "Backup Automatico",
-    date: "4 ago 2026",
-    time: "06:00",
-    size: "47,1 MB",
-    status: "successo",
-    version: "Desktop 0.1.0",
-    notes: "Schedulato giornaliero · 06:00"
-  },
-  {
-    id: "b5",
-    kind: "manuale",
-    kindLabel: "Backup Manuale",
-    date: "2 ago 2026",
-    time: "19:42",
-    size: "46,8 MB",
-    status: "errore",
-    version: "Desktop 0.1.0",
-    notes: "Interrotto · spazio disco insufficiente (demo)"
-  },
-  {
-    id: "b6",
-    kind: "cloud",
-    kindLabel: "Backup Cloud",
-    date: "1 ago 2026",
-    time: "23:05",
-    size: "46,4 MB",
-    status: "successo",
-    version: "Desktop 0.1.0",
-    notes: "Sincronizzato su Nova Cloud"
-  }
-];
+const HISTORY: HistoryItem[] = [];
 
 const STATUS_LABEL: Record<BackupStatus, string> = {
   successo: "Successo",
@@ -191,9 +124,9 @@ export default function BackupCenter() {
   const [time, setTime] = useState("06:00");
   const [keepCount, setKeepCount] = useState(14);
   const [running, setRunning] = useState(false);
-  const [lastBackup, setLastBackup] = useState("Oggi · 15:10");
+  const [lastBackup, setLastBackup] = useState("Nessun backup registrato");
   const [cloudBadge, setCloudBadge] = useState<CloudBadge>("sincronizzato");
-  const [cloudLastSync, setCloudLastSync] = useState("Oggi · 15:12");
+  const [cloudLastSync, setCloudLastSync] = useState("Verifica dall’Account Beauty&Souls Cloud");
   const [cloudRefreshing, setCloudRefreshing] = useState(false);
   const [content, setContent] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(CONTENT_ITEMS.map((c) => [c, c !== "Documenti"]))
@@ -311,8 +244,8 @@ export default function BackupCenter() {
           <div className="nb-backupStatusGrid">
             <Stat label="Ultimo backup" value={lastBackup} />
             <Stat label="Stato" value="Integro" tone="ok" />
-            <Stat label="Destinazione" value="Disco locale + Nova Cloud" />
-            <Stat label="Dimensione" value="48,2 MB" />
+            <Stat label="Destinazione" value="Disco locale" />
+            <Stat label="Dimensione" value="—" />
             <Stat
               label="Backup automatico"
               value={autoBackup ? "ON" : "OFF"}
@@ -433,6 +366,7 @@ export default function BackupCenter() {
             </h3>
           </div>
           <ul className="nb-backupHistory">
+            {HISTORY.length === 0 ? <p className="nb-backupMuted">Nessun backup registrato.</p> : null}
             {HISTORY.map((item) => {
               const canRestore = item.status === "successo";
               return (
