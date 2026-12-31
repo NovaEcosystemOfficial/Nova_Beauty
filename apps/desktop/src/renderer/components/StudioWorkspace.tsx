@@ -15,6 +15,7 @@ import {
 import clsx from "clsx";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type ComponentType, type Dispatch, type SetStateAction } from "react";
 import { useDemoWorkflow } from "../demo/DemoWorkflowContext";
+import TeamInvitesPanel from "./TeamInvitesPanel";
 
 type StudioSection = "info" | "team" | "cabine" | "orari" | "pagamenti";
 
@@ -577,6 +578,7 @@ function TeamSection({
 }) {
   return (
     <div className="nb-stTeam">
+      <TeamInvitesPanel pushToast={pushToast} />
       <div className="nb-stTeamToolbar">
         <div>
           <h2 className="nb-stSectionTitle">Team</h2>

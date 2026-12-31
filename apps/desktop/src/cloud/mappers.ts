@@ -228,7 +228,7 @@ export function operatorStatusToLocal(cloud: unknown): string {
 export function operatorRoleToCloud(local: unknown): string {
   const key = str(local).trim().toLowerCase();
   if (key === "admin" || key.includes("amministrat") || key.includes("titolare")) return "admin";
-  if (key === "viewer" || key.includes("lettura")) return "viewer";
+  if (key === "viewer" || key === "readonly" || key.includes("lettura")) return "viewer";
   return "operator";
 }
 

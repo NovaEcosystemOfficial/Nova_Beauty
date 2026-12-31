@@ -1,11 +1,7 @@
 import {
   Bell,
-  CalendarDays,
   Check,
-  ChevronLeft,
-  ChevronRight,
   Crown,
-  DoorOpen,
   Mail,
   Pencil,
   Phone,
@@ -19,6 +15,7 @@ import {
 import clsx from "clsx";
 import { useMemo, useState, type ReactNode } from "react";
 import { useDemoWorkflow } from "../demo/DemoWorkflowContext";
+import TeamInvitesPanel from "./TeamInvitesPanel";
 
 type OperatorStatus = "attivo" | "offline" | "invito" | "disattivo";
 type Tone = "primary" | "mint" | "gold" | "lavender";
@@ -241,23 +238,14 @@ const SMART_ALERTS = [
   "Promemoria"
 ];
 
-const WIZARD_STEPS = [
-  "Informazioni",
-  "Ruolo",
-  "Permessi",
-  "Cabina",
-  "Servizi",
-  "Invito"
-] as const;
 
 const ROLES = ["Estetista", "Estetista senior", "Reception", "Junior"];
 const CABINS = ["Cabina 1", "Cabina 2", "Cabina 3", "Non assegnata"];
-const SERVICES = ["Viso", "Corpo", "Massaggi", "Epilazione", "Mani", "Piedi"];
 
 export default function CentroAdmin() {
   const { studioName, studioOwner, studioLogoUrl, pushToast } = useDemoWorkflow();
   const [team, setTeam] = useState(TEAM);
-  const [wizardOpen, setWizardOpen] = useState(false);
+  const [invitesOpen, setInvitesOpen] = useState(false);
   const [permTarget, setPermTarget] = useState(TEAM[0].name);
   const [permState, setPermState] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(PERMISSIONS.map((p) => [p.id, !p.id.includes("own") && p.id !== "nova_hub"]))
@@ -396,13 +384,13 @@ export default function CentroAdmin() {
           <h2 className="nb-centroTitle">Il tuo Centro</h2>
           <p className="nb-centroSub">
             Identità del centro estetico, proprietario, team e accessi Beauty&Souls Dipendenti.
-            Struttura pronta per la sync futura con la PWA.
+            L'invito dipendente qui sotto è reale e sincronizzato con la PWA.
           </p>
         </div>
         <button
           type="button"
           className="nb-newBtn nb-centroInviteBtn"
-          onClick={() => setWizardOpen(true)}
+          onClick={() => setInvitesOpen((prev) => !prev)}
         >
           <UserPlus className="nb-newBtnIcon" aria-hidden={true} />
           Invita operatore
@@ -552,15 +540,15 @@ export default function CentroAdmin() {
         <button
           type="button"
           className="nb-centroInviteWide"
-          onClick={() => setWizardOpen(true)}
+          onClick={() => setInvitesOpen((prev) => !prev)}
         >
           <UserPlus className="nb-centroBtnIcon" aria-hidden={true} />
           Invita
         </button>
       </section>
 
-      {/* 4 · Wizard host */}
-      {wizardOpen ? <InviteWizard onClose={() => setWizardOpen(false)} /> : null}
+      {/* Invito dipendente reale (stesso pannello di Studio -> Team) */}
+      {invitesOpen ? <TeamInvitesPanel pushToast={pushToast} /> : null}
 
       {/* 5 · Permessi */}
       <section className="nb-centroSection" aria-labelledby="centro-perms">
@@ -963,174 +951,6 @@ export default function CentroAdmin() {
           </div>
         </div>
       ) : null}
-    </div>
-  );
-}
-
-function InviteWizard({ onClose }: { onClose: () => void }) {
-  const [step, setStep] = useState(0);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [role, setRole] = useState(ROLES[0]);
-  const [cabin, setCabin] = useState(CABINS[0]);
-  const [services, setServices] = useState<string[]>(["Viso"]);
-
-  const last = step === WIZARD_STEPS.length - 1;
-
-  return (
-    <div className="nb-centroWizardRoot" role="dialog" aria-modal="true" aria-label="Nuovo operatore">
-      <button type="button" className="nb-centroWizardBackdrop" aria-label="Chiudi" onClick={onClose} />
-      <div className="nb-centroWizardPanel">
-        <header className="nb-centroWizardHead">
-          <div>
-            <div className="nb-centroEyebrow">Nuovo operatore</div>
-            <h3 className="nb-centroWizardTitle">
-              Step {step + 1} · {WIZARD_STEPS[step]}
-            </h3>
-          </div>
-          <button type="button" className="nb-centroWizardClose" onClick={onClose} aria-label="Chiudi">
-            <X className="nb-centroBtnIcon" aria-hidden={true} />
-          </button>
-        </header>
-
-        <div className="nb-centroWizardSteps" aria-hidden={true}>
-          {WIZARD_STEPS.map((label, i) => (
-            <div key={label} className={clsx("nb-centroWizardStep", i <= step && "isOn")}>
-              <span>{i + 1}</span>
-              <em>{label}</em>
-            </div>
-          ))}
-        </div>
-
-        <div className="nb-centroWizardBody">
-          {step === 0 ? (
-            <div className="nb-centroWizardForm">
-              <Field label="Nome completo">
-                <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome e cognome" />
-              </Field>
-              <Field label="Email">
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="operatore@…"
-                />
-              </Field>
-              <Field label="Telefono">
-                <input placeholder="+39 …" />
-              </Field>
-            </div>
-          ) : null}
-
-          {step === 1 ? (
-            <div className="nb-centroWizardChips">
-              {ROLES.map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  className={clsx("nb-centroChip", role === r && "isOn")}
-                  onClick={() => setRole(r)}
-                >
-                  {r}
-                </button>
-              ))}
-            </div>
-          ) : null}
-
-          {step === 2 ? (
-            <p className="nb-centroWizardNote">
-              I permessi dettagliati si configurano dopo l&apos;invito nella sezione Permessi.
-              Qui assegniamo un profilo base demo: <strong>{role}</strong>.
-            </p>
-          ) : null}
-
-          {step === 3 ? (
-            <div className="nb-centroWizardChips">
-              {CABINS.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  className={clsx("nb-centroChip", cabin === c && "isOn")}
-                  onClick={() => setCabin(c)}
-                >
-                  <DoorOpen className="nb-centroBtnIcon" aria-hidden={true} />
-                  {c}
-                </button>
-              ))}
-            </div>
-          ) : null}
-
-          {step === 4 ? (
-            <div className="nb-centroWizardChips">
-              {SERVICES.map((s) => {
-                const on = services.includes(s);
-                return (
-                  <button
-                    key={s}
-                    type="button"
-                    className={clsx("nb-centroChip", on && "isOn")}
-                    onClick={() =>
-                      setServices((prev) =>
-                        on ? prev.filter((x) => x !== s) : [...prev, s]
-                      )
-                    }
-                  >
-                    {s}
-                  </button>
-                );
-              })}
-            </div>
-          ) : null}
-
-          {step === 5 ? (
-            <div className="nb-centroWizardInvite">
-              <CalendarDays className="nb-centroWizardInviteIcon" aria-hidden={true} />
-              <p>
-                Invito demo a <strong>{email || "email@…"}</strong> per accedere a Beauty&Souls Dipendenti
-                e all&apos;agenda del centro.
-              </p>
-              <ul>
-                <li>
-                  <Check className="nb-centroCheck" aria-hidden={true} /> Ruolo · {role}
-                </li>
-                <li>
-                  <Check className="nb-centroCheck" aria-hidden={true} /> Cabina · {cabin}
-                </li>
-                <li>
-                  <Check className="nb-centroCheck" aria-hidden={true} />{" "}
-                  Servizi · {services.join(", ") || "—"}
-                </li>
-              </ul>
-            </div>
-          ) : null}
-        </div>
-
-        <footer className="nb-centroWizardFoot">
-          <button
-            type="button"
-            className="nb-centroGhostBtn"
-            disabled={step === 0}
-            onClick={() => setStep((s) => Math.max(0, s - 1))}
-          >
-            <ChevronLeft className="nb-centroBtnIcon" aria-hidden={true} />
-            Indietro
-          </button>
-          {last ? (
-            <button type="button" className="nb-newBtn" onClick={onClose}>
-              Invia invito
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="nb-newBtn"
-              onClick={() => setStep((s) => Math.min(WIZARD_STEPS.length - 1, s + 1))}
-            >
-              Continua
-              <ChevronRight className="nb-newBtnIcon" aria-hidden={true} />
-            </button>
-          )}
-        </footer>
-      </div>
     </div>
   );
 }

@@ -13,7 +13,7 @@ import {
   User
 } from "lucide-react";
 import clsx from "clsx";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { AppointmentSort } from "../../models/Appointment";
 import {
   useDemoWorkflow,
@@ -159,6 +159,53 @@ export default function AgendaWorkspace() {
   const [editOpen, setEditOpen] = useState(false);
   const [editDraft, setEditDraft] = useState<AppointmentEditDraft | null>(null);
   const [busy, setBusy] = useState(false);
+  const [localOperators, setLocalOperators] = useState<
+    Array<{ id: string; name: string }>
+  >([]);
+
+  const loadLocalOperators = useCallback(() => {
+    void window.novaBeauty?.cloud
+      ?.listOperators()
+      .then((result) => {
+        if (!result.ok) return;
+        setLocalOperators(
+          result.data
+            .filter((op) => {
+              const status = op.status.trim().toLowerCase();
+              return (
+                (op.name.trim() || op.email.trim()) &&
+                status !== "inattivo" &&
+                status !== "disattivo" &&
+                status !== "disabled"
+              );
+            })
+            .map((op) => ({ id: op.id, name: op.name.trim() || op.email.trim() }))
+        );
+      })
+      .catch(() => undefined);
+  }, []);
+
+  useEffect(() => {
+    loadLocalOperators();
+  }, [loadLocalOperators]);
+
+  // Opzioni operatore: reali sincronizzate + nomi gia' in agenda (mai perdere
+  // l'assegnazione corrente, es. dipendente invitata non ancora in locale).
+  const operatorOptions = useMemo(() => {
+    const byKey = new Map<string, { id: string; name: string }>();
+    for (const op of localOperators) byKey.set(op.id || op.name, op);
+    for (const a of allAppointments) {
+      const name = a.operator.trim();
+      if (name && ![...byKey.values()].some((op) => op.name === name)) {
+        byKey.set(a.operatorId || name, { id: a.operatorId ?? "", name });
+      }
+    }
+    if (byKey.size === 0) {
+      byKey.set("Fabio", { id: "", name: "Fabio" });
+      byKey.set("Laura", { id: "", name: "Laura" });
+    }
+    return [...byKey.values()].sort((a, b) => a.name.localeCompare(b.name, "it"));
+  }, [allAppointments, localOperators]);
 
   const focusDate = useMemo(() => addDays(BASE_DATE, focusOffset), [focusOffset]);
   const dateLabel = formatFullDate(focusDate);
@@ -286,6 +333,7 @@ export default function AgendaWorkspace() {
       phone: selected.phone,
       email: selected.email,
       operator: selected.operator,
+      operatorId: selected.operatorId,
       cabin: selected.cabin,
       service: selected.service,
       dateIso: selected.dateIso && isValidDateIso(selected.dateIso) ? selected.dateIso : dateIsoFromOffset(selected.dayOffset),
@@ -414,8 +462,11 @@ export default function AgendaWorkspace() {
               onChange={(e) => setOperatorFilter(e.target.value)}
             >
               <option value="tutti">Tutti</option>
-              <option value="Fabio">Fabio</option>
-              <option value="Laura">Laura</option>
+              {operatorOptions.map((op) => (
+                <option key={op.id || op.name} value={op.name}>
+                  {op.name}
+                </option>
+              ))}
             </select>
           </label>
 
@@ -563,11 +614,24 @@ export default function AgendaWorkspace() {
                 <span className="nb-drawerFieldLabel">Operatore</span>
                 <select
                   className="nb-drawerInput"
-                  value={editDraft.operator}
-                  onChange={(e) => setEditDraft({ ...editDraft, operator: e.target.value })}
+                  value={editDraft.operatorId || editDraft.operator}
+                  onChange={(e) => {
+                    const chosen =
+                      operatorOptions.find(
+                        (op) => (op.id || op.name) === e.target.value
+                      ) ?? operatorOptions[0];
+                    setEditDraft({
+                      ...editDraft,
+                      operator: chosen.name,
+                      operatorId: chosen.id || undefined
+                    });
+                  }}
                 >
-                  <option value="Fabio">Fabio</option>
-                  <option value="Laura">Laura</option>
+                  {operatorOptions.map((op) => (
+                    <option key={op.id || op.name} value={op.id || op.name}>
+                      {op.name}
+                    </option>
+                  ))}
                 </select>
               </label>
               <label className="nb-drawerField">

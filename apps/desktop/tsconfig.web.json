@@ -17,7 +17,7 @@
       "@/*": ["src/*"]
     }
   },
-  "include": ["src/renderer/**/*.ts", "src/renderer/**/*.tsx", "src/renderer/**/*.d.ts", "src/core/**/*.ts", "src/models/**/*.ts"],
+  "include": ["src/renderer/**/*.ts", "src/renderer/**/*.tsx", "src/renderer/**/*.d.ts", "src/core/**/*.ts", "src/models/**/*.ts", "src/cloud/teamInvites.ts", "src/cloud/types.ts"],
   "exclude": ["src/database/**", "src/repositories/**", "src/services/**"]
 }
 

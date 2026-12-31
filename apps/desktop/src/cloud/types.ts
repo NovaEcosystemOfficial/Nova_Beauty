@@ -147,3 +147,56 @@ export type CloudConflict = {
   attempts: number;
   lastError: string | null;
 };
+
+/* ------------------------------------------------------------------ */
+/* Inviti dipendenti PWA (POST/GET/PATCH /api/team/invites)            */
+/* ------------------------------------------------------------------ */
+
+export type TeamInviteRole = "operator" | "readonly";
+export type TeamInviteStatus = "invited" | "active" | "disabled";
+export type TeamInviteAction = "disable" | "enable" | "remove";
+
+export type TeamInvite = {
+  operatorId: string;
+  displayName: string;
+  email: string;
+  role: TeamInviteRole;
+  status: TeamInviteStatus;
+};
+
+export type InviteEmployeeInput = {
+  displayName: string;
+  email: string;
+  role: TeamInviteRole;
+  /** Id operatrice locale già esistente con la stessa email: evita duplicati. */
+  operatorId?: string;
+};
+
+export type InviteEmployeeResult = {
+  operatorId: string;
+  status: TeamInviteStatus;
+  /** true se dopo il sync l'operatrice è presente in SQLite (assegnabile in agenda). */
+  localOperatorPresent: boolean;
+  /** Invito creato ma sync non riuscito: l'operatrice arriverà al prossimo sync. */
+  syncError: string | null;
+};
+
+export type SetInviteStatusInput = {
+  operatorId: string;
+  action: TeamInviteAction;
+};
+
+export type SetInviteStatusResult = {
+  ok: true;
+  syncError: string | null;
+};
+
+/** Operatrice locale SQLite (tabella operators), esposta al renderer senza token. */
+export type LocalOperator = {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  status: string;
+  memberUid: string;
+};

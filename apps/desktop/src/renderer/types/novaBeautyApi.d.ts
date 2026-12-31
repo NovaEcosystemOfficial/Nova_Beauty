@@ -148,6 +148,34 @@ export type CloudConflict = {
   lastError: string | null;
 };
 
+export type TeamInviteRole = "operator" | "readonly";
+export type TeamInviteStatus = "invited" | "active" | "disabled";
+export type TeamInviteAction = "disable" | "enable" | "remove";
+
+export type TeamInvite = {
+  operatorId: string;
+  displayName: string;
+  email: string;
+  role: TeamInviteRole;
+  status: TeamInviteStatus;
+};
+
+export type InviteEmployeeResult = {
+  operatorId: string;
+  status: TeamInviteStatus;
+  localOperatorPresent: boolean;
+  syncError: string | null;
+};
+
+export type LocalOperator = {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  status: string;
+  memberUid: string;
+};
+
 export type NovaBeautyCloudApi = {
   status: () => Promise<ClientIpcResult<CloudStatus>>;
   login: (input: {
@@ -165,6 +193,18 @@ export type NovaBeautyCloudApi = {
     id: string;
     choice: "cloud" | "local";
   }) => Promise<ClientIpcResult<CloudStatus>>;
+  listInvites: () => Promise<ClientIpcResult<TeamInvite[]>>;
+  inviteEmployee: (input: {
+    displayName: string;
+    email: string;
+    role: TeamInviteRole;
+    operatorId?: string;
+  }) => Promise<ClientIpcResult<InviteEmployeeResult>>;
+  setInviteStatus: (input: {
+    operatorId: string;
+    action: TeamInviteAction;
+  }) => Promise<ClientIpcResult<{ ok: true; syncError: string | null }>>;
+  listOperators: () => Promise<ClientIpcResult<LocalOperator[]>>;
 };
 
 export type NovaBeautyApi = {

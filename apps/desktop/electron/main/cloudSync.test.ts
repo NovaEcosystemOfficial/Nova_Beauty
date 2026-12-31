@@ -30,6 +30,10 @@ const store: Record<CloudEntity, Map<string, CloudDoc>> = {
   products: new Map(),
   suppliers: new Map()
 };
+const invites = new Map<
+  string,
+  { operatorId: string; displayName: string; email: string; role: string; status: string }
+>();
 let tick = 0;
 function serverNow(): string {
   tick += 1;
@@ -125,6 +129,70 @@ async function fakeFetch(url: string, init: RequestInit = {}): Promise<Response>
       };
     });
     return jsonResponse(200, { results, serverTime: serverNow() });
+  }
+  if (url.endsWith("/api/team/invites")) {
+    const auth = (init.headers as Record<string, string> | undefined)?.Authorization;
+    if (!auth?.startsWith("Bearer ")) {
+      return jsonResponse(401, { error: "Non autorizzata" });
+    }
+    if (method === "GET") {
+      return jsonResponse(200, { invites: [...invites.values()] });
+    }
+    if (method === "POST") {
+      const body = JSON.parse(String(init.body)) as {
+        displayName: string;
+        email: string;
+        role: string;
+        operatorId?: string;
+      };
+      if ([...invites.values()].some((i) => i.email === body.email)) {
+        return jsonResponse(409, {
+          error: "Questa email è già stata invitata nel centro."
+        });
+      }
+      const operatorId = body.operatorId ?? `op-${invites.size + 1}`;
+      invites.set(operatorId, {
+        operatorId,
+        displayName: body.displayName,
+        email: body.email,
+        role: body.role,
+        status: "invited"
+      });
+      const now = serverNow();
+      store.operators.set(operatorId, {
+        id: operatorId,
+        displayName: body.displayName,
+        email: body.email,
+        role: body.role,
+        status: "invited",
+        createdAt: now,
+        updatedAt: now
+      });
+      return jsonResponse(201, { operatorId, status: "invited" });
+    }
+    if (method === "PATCH") {
+      const body = JSON.parse(String(init.body)) as {
+        operatorId: string;
+        action: "disable" | "enable" | "remove";
+      };
+      const invite = invites.get(body.operatorId);
+      if (!invite) return jsonResponse(400, { error: "Dipendente non trovata." });
+      if (body.action === "remove") {
+        invites.delete(body.operatorId);
+        store.operators.delete(body.operatorId);
+      } else {
+        invite.status = body.action === "disable" ? "disabled" : "active";
+        const doc = store.operators.get(body.operatorId);
+        if (doc) {
+          store.operators.set(body.operatorId, {
+            ...doc,
+            status: invite.status,
+            updatedAt: serverNow()
+          });
+        }
+      }
+      return jsonResponse(200, { ok: true });
+    }
   }
   return jsonResponse(404, { message: `URL non gestito nel fake: ${url}` });
 }
@@ -313,6 +381,74 @@ describe("engine Beauty&Souls Cloud (server fake)", () => {
     });
   });
 
+  it("invito dipendente: crea sul server, sync la porta in SQLite con lo stesso id", async () => {
+    const result = await cloud.inviteEmployee({
+      displayName: "Maria Rossi",
+      email: "Maria@Esempio.it",
+      role: "operator"
+    });
+    expect(result.status).toBe("invited");
+    expect(result.syncError).toBeNull();
+    expect(result.localOperatorPresent).toBe(true);
+
+    const local = cloud.listLocalOperators().find((op) => op.id === result.operatorId);
+    expect(local).toMatchObject({
+      name: "Maria Rossi",
+      email: "maria@esempio.it",
+      status: "invitato"
+    });
+
+    const list = await cloud.listInvites();
+    expect(list).toEqual([
+      {
+        operatorId: result.operatorId,
+        displayName: "Maria Rossi",
+        email: "maria@esempio.it",
+        role: "operator",
+        status: "invited"
+      }
+    ]);
+
+    // Duplicato: messaggio server mostrato tale e quale
+    await expect(
+      cloud.inviteEmployee({
+        displayName: "Maria Rossi",
+        email: "maria@esempio.it",
+        role: "readonly"
+      })
+    ).rejects.toThrow("già stata invitata");
+
+    // Validazione locale prima della rete
+    await expect(
+      cloud.inviteEmployee({ displayName: "", email: "non-email", role: "operator" })
+    ).rejects.toThrow("nome della dipendente");
+  });
+
+  it("disattiva/riattiva/rimuovi dipendente allineano server e SQLite", async () => {
+    const [invite] = await cloud.listInvites();
+
+    await cloud.setInviteStatus({ operatorId: invite.operatorId, action: "disable" });
+    expect((await cloud.listInvites())[0].status).toBe("disabled");
+    expect(
+      cloud.listLocalOperators().find((op) => op.id === invite.operatorId)?.status
+    ).toBe("inattivo");
+
+    await cloud.setInviteStatus({ operatorId: invite.operatorId, action: "enable" });
+    expect((await cloud.listInvites())[0].status).toBe("active");
+    expect(
+      cloud.listLocalOperators().find((op) => op.id === invite.operatorId)?.status
+    ).toBe("attivo");
+
+    await cloud.setInviteStatus({ operatorId: invite.operatorId, action: "remove" });
+    expect(await cloud.listInvites()).toEqual([]);
+    // Niente fantasma assegnabile in agenda, e il sync non la resuscita
+    expect(
+      cloud.listLocalOperators().find((op) => op.id === invite.operatorId)
+    ).toBeUndefined();
+    await cloud.syncNow();
+    expect(store.operators.has(invite.operatorId)).toBe(false);
+  });
+
   it("logout: sessione chiusa, coda conservata", async () => {
     insertClient("c-offline", "Maria");
     cloud.enqueue("clients", "c-offline", "upsert");
@@ -320,5 +456,15 @@ describe("engine Beauty&Souls Cloud (server fake)", () => {
     expect(status.loggedIn).toBe(false);
     expect(status.pendingCount).toBe(1);
     await expect(cloud.syncNow()).rejects.toThrow("Accedi a Beauty&Souls Cloud");
+    await expect(cloud.listInvites()).rejects.toThrow(
+      "Accedi da Impostazioni"
+    );
+    await expect(
+      cloud.inviteEmployee({
+        displayName: "Maria Rossi",
+        email: "maria@esempio.it",
+        role: "operator"
+      })
+    ).rejects.toThrow("Accedi da Impostazioni");
   });
 });

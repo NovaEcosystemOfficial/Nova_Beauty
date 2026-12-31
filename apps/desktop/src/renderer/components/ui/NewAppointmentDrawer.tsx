@@ -6,7 +6,11 @@ import RightDrawer from "./RightDrawer";
 import SearchCombobox from "./SearchCombobox";
 import { isValidDateIso, italianDateLabel, todayIsoRome } from "../../../core/date";
 
-const OPERATORS = ["Fabio", "Laura"];
+/** Fallback senza operatrici sincronizzate; con il cloud arrivano quelle reali. */
+const FALLBACK_OPERATORS = [
+  { id: "", name: "Fabio" },
+  { id: "", name: "Laura" }
+];
 const CABINS = ["Cabina 1", "Cabina 2", "Cabina 3"];
 const TIMES = ["09:00", "10:00", "11:30", "14:15", "15:30", "17:00", "17:30", "18:00"];
 
@@ -24,7 +28,9 @@ export default function NewAppointmentDrawer() {
     services
   } = useDemoWorkflow();
 
-  const [operator, setOperator] = useState(OPERATORS[0]);
+  const [operatorOptions, setOperatorOptions] = useState(FALLBACK_OPERATORS);
+  const [operator, setOperator] = useState(FALLBACK_OPERATORS[0].name);
+  const [operatorId, setOperatorId] = useState("");
   const [cabin, setCabin] = useState(CABINS[0]);
   const [serviceId, setServiceId] = useState<string | null>(null);
   const [dateIso, setDateIso] = useState(() => todayIsoRome());
@@ -39,7 +45,33 @@ export default function NewAppointmentDrawer() {
 
   useEffect(() => {
     if (newApptDrawerOpen && !wasOpen.current) {
-      setOperator(OPERATORS[0]);
+      setOperator(FALLBACK_OPERATORS[0].name);
+      setOperatorId("");
+      // Operatrici reali sincronizzate (incluse le dipendenti invitate):
+      // l'appuntamento salva il loro id vero, cosi' compare nella loro PWA.
+      void window.novaBeauty?.cloud
+        ?.listOperators()
+        .then((result) => {
+          if (!result.ok) return;
+          const assignable = result.data.filter((op) => {
+            const status = op.status.trim().toLowerCase();
+            return (
+              (op.name.trim() || op.email.trim()) &&
+              status !== "inattivo" &&
+              status !== "disattivo" &&
+              status !== "disabled"
+            );
+          });
+          if (assignable.length === 0) return;
+          const options = assignable.map((op) => ({
+            id: op.id,
+            name: op.name.trim() || op.email.trim()
+          }));
+          setOperatorOptions(options);
+          setOperator(options[0].name);
+          setOperatorId(options[0].id);
+        })
+        .catch(() => undefined);
       setCabin(CABINS[0]);
       const firstActive = servicesRef.current.find((s) => s.active) ?? servicesRef.current[0];
       setServiceId(firstActive?.id ?? null);
@@ -113,6 +145,7 @@ export default function NewAppointmentDrawer() {
                 phone: client.phone,
                 email: client.email,
                 operator,
+                operatorId: operatorId || undefined,
                 cabin,
                 service: service.name,
                 serviceId: service.id,
@@ -142,12 +175,19 @@ export default function NewAppointmentDrawer() {
           <Field label="Operatore">
             <select
               className="nb-drawerSelect"
-              value={operator}
-              onChange={(e) => setOperator(e.target.value)}
+              value={operatorId || operator}
+              onChange={(e) => {
+                const chosen =
+                  operatorOptions.find(
+                    (o) => (o.id || o.name) === e.target.value
+                  ) ?? operatorOptions[0];
+                setOperator(chosen.name);
+                setOperatorId(chosen.id);
+              }}
             >
-              {OPERATORS.map((o) => (
-                <option key={o} value={o}>
-                  {o}
+              {operatorOptions.map((o) => (
+                <option key={o.id || o.name} value={o.id || o.name}>
+                  {o.name}
                 </option>
               ))}
             </select>

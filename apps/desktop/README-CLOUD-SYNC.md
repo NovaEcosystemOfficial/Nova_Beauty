@@ -203,3 +203,43 @@ modificabile: parte da oggi (Europe/Rome), oppure dal giorno selezionato in
 agenda quando il drawer viene aperto da lì. La data scelta viene salvata come
 `dateIso` in SQLite e sincronizzata nel cloud con l'orario Europe/Rome; anche
 la modifica appuntamento da agenda/dettaglio permette di cambiare giorno.
+
+## Invito dipendente desktop → PWA
+
+Da **Studio → Team → Dipendenti PWA** (stesso pannello anche da
+**Impostazioni → Il tuo Centro → Invita operatore**) la titolare invita una
+dipendente a usare Beauty&Souls sul telefono:
+
+1. **Invita dipendente** → nome, email (quella che userà nella PWA) e ruolo
+   **Operatrice** o **Sola lettura** → **Invia invito**.
+   Serve essere collegati: senza login il pannello dice
+   «Accedi da Impostazioni → Account Beauty&Souls Cloud».
+2. L'invito è reale sul server (`POST /api/team/invites`, Bearer idToken dal
+   main process; il renderer non vede mai il token), ma **non parte nessuna
+   email automatica**. Il pannello mostra **Copia link PWA**
+   (`https://nova-beauty-seven.vercel.app`, o la base configurata in
+   Opzioni avanzate) e **Copia testo da mandare**: testo pronto con link,
+   stessa email, scelta **Lavoro in un centro** e accettazione invito, da
+   inviare a mano (WhatsApp/SMS/email).
+3. La lista mostra ogni dipendente con stato **In attesa / Attiva /
+   Disattivata** (`GET /api/team/invites`, ricarica automatica ogni 30s e
+   dopo ogni azione/sync) e azioni **Disattiva / Riattiva / Rimuovi** con
+   conferma (`PATCH /api/team/invites`). Duplicati ed errori server (400/409,
+   `{error}`) vengono mostrati con il messaggio del server.
+4. Subito dopo l'invito parte una sincronizzazione: l'operatrice creata sul
+   server arriva in SQLite (`operators`) **con lo stesso id** e compare tra
+   le «Operatrici assegnabili in agenda» e nel menu **Operatore** del nuovo
+   appuntamento (e nella modifica da Agenda), che salva il suo `operatorId`
+   vero: l'appuntamento le compare nella PWA. Se la sync fallisce, l'invito
+   resta valido, la dipendente si vede nella lista inviti e l'operatrice
+   arriva alla sincronizzazione successiva (**Sincronizza e aggiorna**).
+   Se un'operatrice locale ha già la stessa email, il suo id viene riusato
+   nell'invito: niente duplicati con id diverso.
+5. **Disattiva/Rimuovi** allineano anche la copia locale (status `inattivo`,
+   oppure riga eliminata): il pull non cancella le righe assenti nel cloud,
+   quindi senza questo passaggio una rimossa resterebbe assegnabile in agenda.
+
+IPC aggiunti: `nb:cloud:listInvites|inviteEmployee|setInviteStatus|listOperators`
+(preload `window.novaBeauty.cloud.*`). Logica pura e mapper in
+`src/cloud/teamInvites.ts` (test `teamInvites.test.ts` + scenario inviti nel
+server fake di `electron/main/cloudSync.test.ts`).

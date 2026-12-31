@@ -59,7 +59,11 @@ const CLOUD_CHANNELS = [
   "nb:cloud:logout",
   "nb:cloud:syncNow",
   "nb:cloud:conflicts",
-  "nb:cloud:resolveConflict"
+  "nb:cloud:resolveConflict",
+  "nb:cloud:listInvites",
+  "nb:cloud:inviteEmployee",
+  "nb:cloud:setInviteStatus",
+  "nb:cloud:listOperators"
 ] as const;
 
 const ALLOWED = new Set<string>([
@@ -167,7 +171,15 @@ const cloudApi = {
   conflicts: (): Promise<ClientIpcResult<unknown>> =>
     ipcRenderer.invoke("nb:cloud:conflicts"),
   resolveConflict: (input: unknown): Promise<ClientIpcResult<unknown>> =>
-    ipcRenderer.invoke("nb:cloud:resolveConflict", input)
+    ipcRenderer.invoke("nb:cloud:resolveConflict", input),
+  listInvites: (): Promise<ClientIpcResult<unknown>> =>
+    ipcRenderer.invoke("nb:cloud:listInvites"),
+  inviteEmployee: (input: unknown): Promise<ClientIpcResult<unknown>> =>
+    ipcRenderer.invoke("nb:cloud:inviteEmployee", input),
+  setInviteStatus: (input: unknown): Promise<ClientIpcResult<unknown>> =>
+    ipcRenderer.invoke("nb:cloud:setInviteStatus", input),
+  listOperators: (): Promise<ClientIpcResult<unknown>> =>
+    ipcRenderer.invoke("nb:cloud:listOperators")
 };
 
 function invokeLocal(channel: string, ...args: unknown[]): Promise<unknown> {
@@ -199,7 +211,7 @@ try {
     diary: diaryApi,
     cloud: cloudApi
   });
-  console.info("[NovaBeauty preload] bridge esposto (novaBeauty + nbLocal + studio + diary + cloud)");
+  console.info("[Beauty&Souls preload] bridge esposto (novaBeauty + nbLocal + studio + diary + cloud)");
 } catch (error) {
-  console.error("[NovaBeauty preload] exposeInMainWorld fallito:", error);
+  console.error("[Beauty&Souls preload] exposeInMainWorld fallito:", error);
 }

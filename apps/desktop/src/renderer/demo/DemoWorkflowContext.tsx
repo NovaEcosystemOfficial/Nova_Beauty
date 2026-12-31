@@ -127,6 +127,8 @@ export type AppointmentEditDraft = {
   phone: string;
   email: string;
   operator: string;
+  /** Id operatrice reale (SQLite/cloud); assente = derivato dal nome (fallback). */
+  operatorId?: string;
   cabin: string;
   service: string;
   dateIso: string;
@@ -157,6 +159,8 @@ export type NewAppointmentDraft = {
   phone: string;
   email: string;
   operator: string;
+  /** Id operatrice reale (SQLite/cloud); assente = derivato dal nome (fallback). */
+  operatorId?: string;
   cabin: string;
   service: string;
   serviceId?: string;
@@ -1359,7 +1363,7 @@ export function DemoWorkflowProvider({ children }: { children: ReactNode }) {
         clientName: draft.client,
         serviceId: serviceMatch?.id ?? draft.serviceId ?? "",
         serviceName: draft.service,
-        operatorId: operatorIdFromName(draft.operator),
+        operatorId: draft.operatorId || operatorIdFromName(draft.operator),
         operatorName: draft.operator,
         title: draft.service,
         cabin: draft.cabin,
@@ -1432,7 +1436,7 @@ export function DemoWorkflowProvider({ children }: { children: ReactNode }) {
         clientName: draft.client,
         serviceId: serviceMatch?.id,
         serviceName: draft.service,
-        operatorId: operatorIdFromName(draft.operator),
+        operatorId: draft.operatorId || operatorIdFromName(draft.operator),
         operatorName: draft.operator,
         title: draft.service,
         cabin: draft.cabin,

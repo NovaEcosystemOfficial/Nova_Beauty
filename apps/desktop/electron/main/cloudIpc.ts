@@ -12,7 +12,11 @@ const CHANNELS = {
   logout: "nb:cloud:logout",
   syncNow: "nb:cloud:syncNow",
   conflicts: "nb:cloud:conflicts",
-  resolveConflict: "nb:cloud:resolveConflict"
+  resolveConflict: "nb:cloud:resolveConflict",
+  listInvites: "nb:cloud:listInvites",
+  inviteEmployee: "nb:cloud:inviteEmployee",
+  setInviteStatus: "nb:cloud:setInviteStatus",
+  listOperators: "nb:cloud:listOperators"
 } as const;
 
 type IpcResult<T> =
@@ -80,6 +84,45 @@ export function registerCloudIpcHandlers(): void {
           choice
         );
       })
+  );
+
+  ipcMain.handle(CHANNELS.listInvites, () => wrap(() => cloud.listInvites()));
+
+  ipcMain.handle(
+    CHANNELS.inviteEmployee,
+    (
+      _evt,
+      input: {
+        displayName?: string;
+        email?: string;
+        role?: string;
+        operatorId?: string;
+      } = {}
+    ) =>
+      wrap(() =>
+        cloud.inviteEmployee({
+          displayName: input.displayName ?? "",
+          email: input.email ?? "",
+          role: input.role === "readonly" ? "readonly" : "operator",
+          ...(input.operatorId ? { operatorId: input.operatorId } : {})
+        })
+      )
+  );
+
+  ipcMain.handle(
+    CHANNELS.setInviteStatus,
+    (_evt, input: { operatorId?: string; action?: string } = {}) =>
+      wrap(() =>
+        cloud.setInviteStatus({
+          operatorId: input.operatorId ?? "",
+          // Azione non riconosciuta: la valida il main (errore chiaro, niente default).
+          action: input.action as "disable" | "enable" | "remove"
+        })
+      )
+  );
+
+  ipcMain.handle(CHANNELS.listOperators, () =>
+    wrap(() => cloud.listLocalOperators())
   );
 }
 

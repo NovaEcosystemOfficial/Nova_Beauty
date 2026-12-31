@@ -43,10 +43,21 @@ import {
   type CloudPushResponse,
   type CloudStatus,
   type CloudSyncSummary,
+  type InviteEmployeeInput,
+  type InviteEmployeeResult,
+  type LocalOperator,
   type LocalRow,
   type QueueEntry,
-  type QueueState
+  type QueueState,
+  type SetInviteStatusInput,
+  type SetInviteStatusResult,
+  type TeamInvite
 } from "../../src/cloud/types";
+import {
+  normalizeTeamInvite,
+  normalizeTeamInvites,
+  validateInviteInput
+} from "../../src/cloud/teamInvites";
 
 export const DEFAULT_CLOUD_BASE_URL = "https://nova-beauty-seven.vercel.app";
 const FETCH_TIMEOUT_MS = 15_000;
@@ -479,10 +490,17 @@ export class CloudSyncService {
     return this.idToken;
   }
 
-  /** Chiamata autenticata all'API desktop, con un retry dopo refresh su 401. */
-  private async apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  /**
+   * Chiamata autenticata all'API Beauty&Souls (desktop sync e inviti team),
+   * con un retry dopo refresh su 401. Il token resta nel main process.
+   */
+  private async apiFetch<T>(
+    path: string,
+    init: RequestInit = {},
+    notLoggedInMessage = "Accedi a Beauty&Souls Cloud per sincronizzare."
+  ): Promise<T> {
     if (!this.session) {
-      throw new CloudError("NOT_LOGGED_IN", "Accedi a Beauty&Souls Cloud per sincronizzare.");
+      throw new CloudError("NOT_LOGGED_IN", notLoggedInMessage);
     }
     const baseUrl = this.session.baseUrl;
     const attempt = async (token: string) =>
@@ -508,9 +526,14 @@ export class CloudSyncService {
       );
     }
     if (status < 200 || status >= 300) {
-      throw new CloudError(
-        "SERVER_ERROR",
+      // Contratto inviti: errori { error }; sync desktop: { message }.
+      const serverMessage =
+        (typeof body.error === "string" ? body.error.trim() : "") ||
         body.message?.trim() ||
+        "";
+      throw new CloudError(
+        status === 409 ? "DUPLICATE" : status === 400 ? "VALIDATION" : "SERVER_ERROR",
+        serverMessage ||
           "Il server Beauty&Souls ha restituito un errore. Riprova tra qualche istante."
       );
     }
@@ -870,6 +893,155 @@ export class CloudSyncService {
     }, POLL_INTERVAL_MS);
     // Non tenere vivo il processo solo per il polling.
     this.pollTimer.unref?.();
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Inviti dipendenti PWA (/api/team/invites)                         */
+  /* ---------------------------------------------------------------- */
+
+  private requireTeamSession(): void {
+    if (!this.session) {
+      throw new CloudError(
+        "NOT_LOGGED_IN",
+        "Accedi da Impostazioni \u2192 Account Beauty&Souls Cloud per invitare una dipendente."
+      );
+    }
+  }
+
+  /** Operatrici locali SQLite: quelle assegnabili agli appuntamenti in agenda. */
+  listLocalOperators(): LocalOperator[] {
+    try {
+      const rows = this.db()
+        .prepare(
+          `SELECT id, name, email, role, status, member_uid
+           FROM operators ORDER BY name COLLATE NOCASE ASC`
+        )
+        .all() as Array<{
+        id: string;
+        name: string;
+        email: string;
+        role: string;
+        status: string;
+        member_uid: string;
+      }>;
+      return rows.map((row) => ({
+        id: row.id,
+        name: row.name ?? "",
+        email: row.email ?? "",
+        role: row.role ?? "",
+        status: row.status ?? "",
+        memberUid: row.member_uid ?? ""
+      }));
+    } catch {
+      return [];
+    }
+  }
+
+  private localOperatorPresent(operatorId: string): boolean {
+    try {
+      const row = this.db()
+        .prepare(`SELECT id FROM operators WHERE id = ?`)
+        .get(operatorId) as { id: string } | undefined;
+      return Boolean(row);
+    } catch {
+      return false;
+    }
+  }
+
+  /** Sync dopo un'azione invito: un suo fallimento non annulla l'azione server. */
+  private async syncAfterInviteAction(): Promise<string | null> {
+    try {
+      await this.syncNow();
+      return null;
+    } catch (error) {
+      return error instanceof Error
+        ? error.message
+        : "Sincronizzazione non riuscita: riprova con Sincronizza ora.";
+    }
+  }
+
+  async listInvites(): Promise<TeamInvite[]> {
+    this.requireTeamSession();
+    const body = await this.apiFetch<{ invites?: unknown }>(
+      "/api/team/invites",
+      {},
+      "Accedi da Impostazioni \u2192 Account Beauty&Souls Cloud per vedere le dipendenti invitate."
+    );
+    return normalizeTeamInvites(body);
+  }
+
+  async inviteEmployee(input: InviteEmployeeInput): Promise<InviteEmployeeResult> {
+    this.requireTeamSession();
+    const validation = validateInviteInput(input ?? {});
+    if (!validation.ok) {
+      throw new CloudError("VALIDATION", validation.message);
+    }
+    const body = await this.apiFetch<{ operatorId?: string; status?: string }>(
+      "/api/team/invites",
+      { method: "POST", body: JSON.stringify(validation.value) },
+      "Accedi da Impostazioni \u2192 Account Beauty&Souls Cloud per invitare una dipendente."
+    );
+    const created = normalizeTeamInvite({
+      operatorId: body.operatorId,
+      displayName: validation.value.displayName,
+      email: validation.value.email,
+      role: validation.value.role,
+      status: body.status
+    });
+    if (!created) {
+      throw new CloudError(
+        "SERVER_ERROR",
+        "Invito creato ma risposta del server non riconosciuta: aggiorna la lista dipendenti."
+      );
+    }
+    // L'operatrice creata sul server deve arrivare in SQLite con lo stesso id
+    // per essere assegnabile in agenda: sync immediato, nessun duplicato locale.
+    const syncError = await this.syncAfterInviteAction();
+    return {
+      operatorId: created.operatorId,
+      status: created.status,
+      localOperatorPresent: this.localOperatorPresent(created.operatorId),
+      syncError
+    };
+  }
+
+  async setInviteStatus(input: SetInviteStatusInput): Promise<SetInviteStatusResult> {
+    this.requireTeamSession();
+    const operatorId = (input?.operatorId ?? "").trim();
+    const action = input?.action;
+    if (!operatorId || !["disable", "enable", "remove"].includes(action ?? "")) {
+      throw new CloudError("VALIDATION", "Azione non valida per questa dipendente.");
+    }
+    await this.apiFetch<{ ok?: boolean }>(
+      "/api/team/invites",
+      { method: "PATCH", body: JSON.stringify({ operatorId, action }) },
+      "Accedi da Impostazioni \u2192 Account Beauty&Souls Cloud per gestire le dipendenti."
+    );
+    // Allinea subito la copia locale: il pull non cancella le righe assenti nel
+    // cloud, quindi senza questo passaggio una rimossa resterebbe assegnabile
+    // in agenda e una disattivata risulterebbe ancora attiva sul computer.
+    try {
+      if (action === "remove") {
+        this.db().prepare(`DELETE FROM operators WHERE id = ?`).run(operatorId);
+        this.db()
+          .prepare(`DELETE FROM sync_queue WHERE entity = 'operators' AND id = ?`)
+          .run(operatorId);
+      } else {
+        // updated_at allineato alla versione cloud: il diff-scan non deve
+        // rispingere questa modifica come se fosse locale.
+        this.db()
+          .prepare(
+            `UPDATE operators
+             SET status = ?, updated_at = COALESCE(cloud_updated_at, updated_at)
+             WHERE id = ?`
+          )
+          .run(action === "disable" ? "inattivo" : "attivo", operatorId);
+      }
+    } catch (error) {
+      console.error("[Beauty&Souls Cloud] allineamento operatrice locale fallito:", error);
+    }
+    const syncError = await this.syncAfterInviteAction();
+    return { ok: true, syncError };
   }
 
   /* ---------------------------------------------------------------- */
