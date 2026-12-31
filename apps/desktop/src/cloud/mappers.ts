@@ -415,6 +415,16 @@ function serviceToLocal(doc: CloudDoc, existing?: LocalRow): LocalColumns {
   };
 }
 
+
+/** Offset giorni rispetto a oggi (Europe/Rome via data locale già convertita). */
+export function dayOffsetFromToday(dateIso: string, today = new Date()): number {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(dateIso);
+  if (!match) return 0;
+  const target = Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  const base = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  return Math.round((target - base) / 86_400_000);
+}
+
 function appointmentToLocal(doc: CloudDoc, existing?: LocalRow): LocalColumns {
   const { dateIso, startTime } = cloudDateToLocal(doc.date, doc.startTime);
   const duration = Math.round(num(doc.durationMinutes, 60)) || 60;
@@ -442,7 +452,8 @@ function appointmentToLocal(doc: CloudDoc, existing?: LocalRow): LocalColumns {
     notes: str(doc.notes),
     package_id: str(doc.packageId),
     package_name: str(doc.packageNameSnapshot),
-    reminder_minutes: Math.round(num(doc.reminderMinutes, 0))
+    reminder_minutes: Math.round(num(doc.reminderMinutes, 0)),
+    day_offset: dayOffsetFromToday(dateIso)
   };
 }
 

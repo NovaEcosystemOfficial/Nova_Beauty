@@ -37,7 +37,8 @@ const DAY_START = 8 * 60;
 const DAY_END = 20 * 60;
 const SLOT_MIN = 30;
 const SLOT_PX = 44;
-const BASE_DATE = new Date(2026, 7, 5); // mercoledì 5 agosto 2026
+// Data base = oggi (mezzanotte locale): dayOffset 0 è la giornata corrente.
+const BASE_DATE = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; })();
 
 const STATUS_LABEL: Record<ApptStatus, string> = {
   confermato: "Confermato",

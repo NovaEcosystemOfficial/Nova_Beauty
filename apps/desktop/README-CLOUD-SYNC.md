@@ -163,3 +163,15 @@ Requisiti: Node.js LTS e, se la ricompilazione del modulo nativo
 `better-sqlite3` per Electron lo richiede, Python 3 e Visual Studio Build
 Tools ("Desktop development with C++"). In alternativa, prima di
 `dist:win`: `npx electron-builder install-app-deps`.
+
+## Fix dal collaudo PC Fabio (31 dicembre 2026)
+
+- **better-sqlite3 / NODE_MODULE_VERSION**: se `npm install` compila il modulo nativo per Node di sistema (es. Node 24 = 137) Electron 33 richiede 130 e il DB non parte. Ora `postinstall` esegue `electron-builder install-app-deps` e c'è lo script manuale:
+  ```powershell
+  npm install
+  npm run rebuild:native
+  npm run dev
+  ```
+  Se `npm install` era già stato fatto prima di questo fix, basta `npm run rebuild:native` e riavviare. SQLite va considerato funzionante solo quando il log main dice `DataEngine ready` e una creazione cliente/appuntamento riesce.
+- **Finestra**: dimensioni adattate all'area utile dello schermo (`screen.getPrimaryDisplay().workAreaSize`), mai oltre il display (schermo 1536x864 incluso), centrata.
+- **Data reale**: agenda e header usano la data/ora correnti; `dayOffset` è calcolato da `dateIso` rispetto a oggi, niente più 5 agosto 2026 fisso.

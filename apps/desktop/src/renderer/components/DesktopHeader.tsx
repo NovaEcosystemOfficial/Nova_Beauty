@@ -43,6 +43,13 @@ export default function DesktopHeader({
   onOpenAccount,
   onOpenNotificationCenter
 }: DesktopHeaderProps) {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+  const headerClock = `${now.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" })} · ${now.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}`;
+
   const { openNewAppointment, openNewClientWizard } = useDemoWorkflow();
   const [menuOpen, setMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -101,7 +108,7 @@ export default function DesktopHeader({
             <span className="nb-breadcrumbCurrent">{pageTitle}</span>
           </nav>
           <h1 className="nb-headerH1">{pageTitle}</h1>
-          <p className="nb-headerClock">Mercoledì 5 agosto 2026 · 15:44</p>
+          <p className="nb-headerClock">{headerClock}</p>
         </div>
 
         <div className="nb-headerCenter">

@@ -1,4 +1,4 @@
-import { app, BrowserWindow, shell } from "electron";
+import { app, BrowserWindow, screen, shell } from "electron";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -85,11 +85,15 @@ function bootstrapLocalDataEngine(): void {
 
 function createWindow(): void {
   const preload = resolvePreloadPath();
+  // Finestra adattata all'area utile dello schermo (es. 1536x864):
+  // mai più larga/alta del display, bordo destro sempre visibile.
+  const workArea = screen.getPrimaryDisplay().workAreaSize;
   const mainWindow = new BrowserWindow({
-    width: 1600,
-    height: 900,
-    minWidth: 1200,
-    minHeight: 720,
+    width: Math.min(1600, workArea.width),
+    height: Math.min(900, workArea.height),
+    minWidth: Math.min(1200, workArea.width),
+    minHeight: Math.min(720, workArea.height),
+    center: true,
     show: false,
     title: "NovaBeauty",
     backgroundColor: "#F7F2F4",

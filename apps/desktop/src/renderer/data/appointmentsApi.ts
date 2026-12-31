@@ -144,6 +144,18 @@ export type WorkflowAppointmentShape = {
   endTime?: string;
 };
 
+
+/** Offset giorni rispetto a oggi da data ISO YYYY-MM-DD (null se assente). */
+export function dayOffsetFromDateIso(dateIso?: string): number | null {
+  if (!dateIso) return null;
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(dateIso);
+  if (!match) return null;
+  const target = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.round((target.getTime() - today.getTime()) / 86_400_000);
+}
+
 export function dtoToWorkflowAppointment(dto: AppointmentData): WorkflowAppointmentShape {
   return {
     id: dto.id,
@@ -161,7 +173,7 @@ export function dtoToWorkflowAppointment(dto: AppointmentData): WorkflowAppointm
     price: dto.price,
     notes: dto.notes,
     status: domainStatusToUi(dto.status),
-    dayOffset: dto.dayOffset,
+    dayOffset: dayOffsetFromDateIso(dto.dateIso) ?? dto.dayOffset,
     history: dto.history || "—",
     lastTreatment: dto.lastTreatment || "—",
     serviceId: dto.serviceId,
