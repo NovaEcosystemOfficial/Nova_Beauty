@@ -9,11 +9,8 @@ import { registerInventoryIpcHandlers } from "./inventoryIpc";
 import { registerServiceIpcHandlers } from "./serviceIpc";
 import { registerStudioIpcHandlers } from "./studioIpc";
 import { registerSupplierIpcHandlers } from "./supplierIpc";
-import { firestoreAppointmentSyncHooks } from "../../src/services/appointmentSyncHooks";
-import { firestoreClientSyncHooks } from "../../src/services/clientSyncHooks";
-import { firestoreInventorySyncHooks } from "../../src/services/inventorySyncHooks";
-import { firestoreServiceSyncHooks } from "../../src/services/serviceSyncHooks";
-import { firestoreSupplierSyncHooks } from "../../src/services/supplierSyncHooks";
+import { registerCloudIpcHandlers } from "./cloudIpc";
+import { CloudSyncService } from "./cloudSync";
 import { DataEngine } from "../../src/services/DataEngine";
 
 function mainDir(): string {
@@ -48,11 +45,15 @@ function bootstrapLocalDataEngine(): void {
   try {
     const engine = DataEngine.getInstance();
     const status = engine.start(app.getPath("userData"));
-    engine.clients.setSyncHooks(firestoreClientSyncHooks);
-    engine.appointments.setSyncHooks(firestoreAppointmentSyncHooks);
-    engine.services.setSyncHooks(firestoreServiceSyncHooks);
-    engine.inventory.setSyncHooks(firestoreInventorySyncHooks);
-    engine.suppliers.setSyncHooks(firestoreSupplierSyncHooks);
+    // Beauty&Souls Cloud: hook repository -> coda di sincronizzazione.
+    // Operatori/pacchetti (nessuna scrittura UI) sono coperti dal diff-scan.
+    const cloudHooks = CloudSyncService.getInstance().hooks();
+    engine.clients.setSyncHooks(cloudHooks.clients);
+    engine.appointments.setSyncHooks(cloudHooks.appointments);
+    engine.services.setSyncHooks(cloudHooks.services);
+    engine.inventory.setSyncHooks(cloudHooks.products);
+    engine.suppliers.setSyncHooks(cloudHooks.suppliers);
+    CloudSyncService.getInstance().init(app.getPath("userData"));
     engineReady = status.ready;
 
     if (status.ready) {
@@ -72,8 +73,9 @@ function bootstrapLocalDataEngine(): void {
     registerSupplierIpcHandlers();
     registerStudioIpcHandlers();
     registerDiaryIpcHandlers();
+    registerCloudIpcHandlers();
     console.info(
-      `[NovaBeauty] IPC registrato (appointments + clients + services + inventory + suppliers + studio + diary)` +
+      `[NovaBeauty] IPC registrato (appointments + clients + services + inventory + suppliers + studio + diary + cloud)` +
         (engineReady ? "" : " · DB non ready: i create restituiranno l'errore repository")
     );
   } catch (error) {

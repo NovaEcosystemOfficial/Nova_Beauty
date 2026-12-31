@@ -17321,3 +17321,38 @@ html[data-theme="dark"] .nb-newBtn {
     align-items: flex-start;
   }
 }
+
+/* Beauty&Souls Cloud (Impostazioni) */
+.nb-cloud { display: flex; flex-direction: column; gap: 18px; padding: 24px; max-width: 920px; }
+.nb-cloudCard { background: var(--nb-card); border: 1px solid var(--nb-border); border-radius: var(--nb-radius-lg); box-shadow: var(--nb-shadow-card); padding: 22px; }
+.nb-cloudHead { display: flex; align-items: flex-start; gap: 14px; }
+.nb-cloudHeadIcon { display: inline-flex; padding: 10px; border-radius: var(--nb-radius-md); background: var(--nb-wash-a); color: var(--nb-primary-deep); }
+.nb-cloudHeadIcon svg { width: 22px; height: 22px; }
+.nb-cloudTitle { margin: 0 0 6px; font-size: 20px; }
+.nb-cloudSubtitle { margin: 0 0 6px; font-size: 16px; }
+.nb-cloudMuted { margin: 0; color: var(--nb-muted); font-size: 13.5px; line-height: 1.5; }
+.nb-cloudBadge { margin-left: auto; flex: none; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--nb-border-strong); color: var(--nb-muted); font-size: 12px; font-weight: 600; }
+.nb-cloudBadge.isOn { color: var(--nb-success); border-color: color-mix(in srgb, var(--nb-success) 45%, transparent); }
+.nb-cloudAlert { margin: 16px 0 0; padding: 10px 14px; border-radius: var(--nb-radius-md); font-size: 13.5px; }
+.nb-cloudAlert.isError { background: color-mix(in srgb, var(--nb-danger) 10%, transparent); color: var(--nb-danger); }
+.nb-cloudAlert.isOk { background: color-mix(in srgb, var(--nb-mint) 14%, transparent); color: var(--nb-text); }
+.nb-cloudForm { display: flex; flex-direction: column; gap: 14px; margin-top: 18px; max-width: 420px; }
+.nb-cloudField { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--nb-muted); }
+.nb-cloudField input { padding: 10px 12px; border-radius: var(--nb-radius-sm); border: 1px solid var(--nb-border-strong); background: var(--nb-input-bg); color: var(--nb-text); font: inherit; font-weight: 400; }
+.nb-cloudField input:focus { outline: 2px solid var(--nb-active-ring); border-color: var(--nb-primary-deep); }
+.nb-cloudLinkBtn { align-self: flex-start; background: none; border: none; padding: 0; color: var(--nb-primary-deep); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.nb-cloudStats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin: 18px 0; }
+.nb-cloudStats dt { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--nb-subtle); }
+.nb-cloudStats dd { margin: 4px 0 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.nb-cloudActions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.nb-cloudBtn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: var(--nb-radius-sm); border: 1px solid var(--nb-border-strong); background: var(--nb-elevated); color: var(--nb-text); font: inherit; font-weight: 600; cursor: pointer; }
+.nb-cloudBtn svg { width: 16px; height: 16px; }
+.nb-cloudBtn.isPrimary { background: var(--nb-primary-deep); border-color: var(--nb-primary-deep); color: var(--nb-on-primary); box-shadow: var(--nb-shadow-primary); }
+.nb-cloudBtn:disabled { opacity: .55; cursor: default; }
+.nb-cloudConflicts { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.nb-cloudConflict { border: 1px solid var(--nb-border); border-radius: var(--nb-radius-md); padding: 16px; background: var(--nb-surface); }
+.nb-cloudConflictHead { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.nb-cloudConflictCols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+.nb-cloudConflictCols h4 { margin: 0 0 6px; font-size: 12.5px; color: var(--nb-muted); }
+.nb-cloudConflictCols pre { margin: 0; padding: 10px 12px; border-radius: var(--nb-radius-sm); background: var(--nb-background); border: 1px solid var(--nb-border); font-size: 12px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 180px; overflow: auto; }
+@media (max-width: 900px) { .nb-cloudConflictCols { grid-template-columns: 1fr; } }

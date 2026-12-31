@@ -91,6 +91,78 @@ export function applyMigrations(db: Database.Database): void {
 
   // B2 — fornitori persistenti (CREATE TABLE IF NOT EXISTS è in schema.ts)
 
+  // Beauty&Souls Cloud — colonne sync + pacchetti + coda/stato.
+  // Idempotente: PRAGMA table_info per le colonne, IF NOT EXISTS per le tabelle.
+  // Le tabelle nuove sono anche in schema.ts per i DB creati da zero.
+  for (const table of [
+    "clients",
+    "appointments",
+    "services",
+    "operators",
+    "products",
+    "suppliers"
+  ]) {
+    addColumnIfMissing(db, table, "cloud_updated_at", "TEXT");
+    addColumnIfMissing(db, table, "sync_status", "TEXT NOT NULL DEFAULT 'local'");
+  }
+  addColumnIfMissing(db, "operators", "member_uid", "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(db, "appointments", "package_id", "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(db, "appointments", "package_name", "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(
+    db,
+    "appointments",
+    "reminder_minutes",
+    "INTEGER NOT NULL DEFAULT 0"
+  );
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS packages (
+      id TEXT PRIMARY KEY NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      client_id TEXT NOT NULL DEFAULT '',
+      client_name TEXT NOT NULL DEFAULT '',
+      service_id TEXT NOT NULL DEFAULT '',
+      service_name TEXT NOT NULL DEFAULT '',
+      name TEXT NOT NULL DEFAULT '',
+      total_sessions INTEGER NOT NULL DEFAULT 0,
+      used_sessions INTEGER NOT NULL DEFAULT 0,
+      remaining_sessions INTEGER NOT NULL DEFAULT 0,
+      price REAL NOT NULL DEFAULT 0,
+      purchased_at TEXT NOT NULL DEFAULT '',
+      expires_at TEXT NOT NULL DEFAULT '',
+      notes TEXT NOT NULL DEFAULT '',
+      sync_status TEXT NOT NULL DEFAULT 'local',
+      cloud_updated_at TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS sync_queue (
+      entity TEXT NOT NULL,
+      id TEXT NOT NULL,
+      op TEXT NOT NULL DEFAULT 'upsert',
+      payload_json TEXT,
+      base_updated_at TEXT,
+      state TEXT NOT NULL DEFAULT 'pending',
+      server_data_json TEXT,
+      server_updated_at TEXT,
+      created_at TEXT NOT NULL,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      last_error TEXT,
+      PRIMARY KEY (entity, id)
+    );
+
+    CREATE TABLE IF NOT EXISTS sync_state (
+      key TEXT PRIMARY KEY NOT NULL,
+      value TEXT NOT NULL DEFAULT ''
+    );
+  `);
+  // Colonne extra se sync_queue esisteva già in forma ridotta
+  addColumnIfMissing(db, "sync_queue", "state", "TEXT NOT NULL DEFAULT 'pending'");
+  addColumnIfMissing(db, "sync_queue", "server_data_json", "TEXT");
+  addColumnIfMissing(db, "sync_queue", "server_updated_at", "TEXT");
+  addColumnIfMissing(db, "packages", "cloud_updated_at", "TEXT");
+  addColumnIfMissing(db, "packages", "sync_status", "TEXT NOT NULL DEFAULT 'local'");
+
   db.prepare(
     `INSERT INTO schema_meta (key, value) VALUES ('schema_version', ?)
      ON CONFLICT(key) DO UPDATE SET value = excluded.value`

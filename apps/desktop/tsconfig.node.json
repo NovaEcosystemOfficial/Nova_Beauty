@@ -19,6 +19,8 @@
     "src/database/**/*.ts",
     "src/repositories/**/*.ts",
     "src/services/**/*.ts",
+    "src/cloud/**/*.ts",
+    "vitest.config.ts",
     "src/index.ts"
   ],
   "exclude": ["src/renderer/**"]

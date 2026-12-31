@@ -53,6 +53,15 @@ const STUDIO_CHANNELS = ["nb:center:get", "nb:center:update", "nb:sample:load"] 
 
 const DIARY_CHANNELS = ["nb:diary:list", "nb:diary:create", "nb:diary:delete"] as const;
 
+const CLOUD_CHANNELS = [
+  "nb:cloud:status",
+  "nb:cloud:login",
+  "nb:cloud:logout",
+  "nb:cloud:syncNow",
+  "nb:cloud:conflicts",
+  "nb:cloud:resolveConflict"
+] as const;
+
 const ALLOWED = new Set<string>([
   ...APPOINTMENT_CHANNELS,
   ...CLIENT_CHANNELS,
@@ -60,7 +69,8 @@ const ALLOWED = new Set<string>([
   ...INVENTORY_CHANNELS,
   ...SUPPLIER_CHANNELS,
   ...STUDIO_CHANNELS,
-  ...DIARY_CHANNELS
+  ...DIARY_CHANNELS,
+  ...CLOUD_CHANNELS
 ]);
 
 const clientsApi = {
@@ -148,6 +158,18 @@ const studioApi = {
   loadSample: (): Promise<ClientIpcResult<unknown>> => ipcRenderer.invoke("nb:sample:load")
 };
 
+const cloudApi = {
+  status: (): Promise<ClientIpcResult<unknown>> => ipcRenderer.invoke("nb:cloud:status"),
+  login: (input: unknown): Promise<ClientIpcResult<unknown>> =>
+    ipcRenderer.invoke("nb:cloud:login", input),
+  logout: (): Promise<ClientIpcResult<unknown>> => ipcRenderer.invoke("nb:cloud:logout"),
+  syncNow: (): Promise<ClientIpcResult<unknown>> => ipcRenderer.invoke("nb:cloud:syncNow"),
+  conflicts: (): Promise<ClientIpcResult<unknown>> =>
+    ipcRenderer.invoke("nb:cloud:conflicts"),
+  resolveConflict: (input: unknown): Promise<ClientIpcResult<unknown>> =>
+    ipcRenderer.invoke("nb:cloud:resolveConflict", input)
+};
+
 function invokeLocal(channel: string, ...args: unknown[]): Promise<unknown> {
   if (!ALLOWED.has(channel)) {
     return Promise.reject(new Error(`Canale IPC non consentito: ${channel}`));
@@ -163,7 +185,8 @@ try {
     inventory: inventoryApi,
     suppliers: suppliersApi,
     studio: studioApi,
-    diary: diaryApi
+    diary: diaryApi,
+    cloud: cloudApi
   });
   contextBridge.exposeInMainWorld("nbLocal", {
     invoke: invokeLocal,
@@ -173,9 +196,10 @@ try {
     inventory: inventoryApi,
     suppliers: suppliersApi,
     studio: studioApi,
-    diary: diaryApi
+    diary: diaryApi,
+    cloud: cloudApi
   });
-  console.info("[NovaBeauty preload] bridge esposto (novaBeauty + nbLocal + studio + diary)");
+  console.info("[NovaBeauty preload] bridge esposto (novaBeauty + nbLocal + studio + diary + cloud)");
 } catch (error) {
   console.error("[NovaBeauty preload] exposeInMainWorld fallito:", error);
 }

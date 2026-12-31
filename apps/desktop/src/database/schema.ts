@@ -4,7 +4,7 @@
  */
 
 /** Versione schema corrente (per future migration). */
-export const SCHEMA_VERSION = 7;
+export const SCHEMA_VERSION = 8;
 
 /**
  * DDL iniziale. `IF NOT EXISTS` rende l'init idempotente al riavvio.
@@ -31,7 +31,8 @@ CREATE TABLE IF NOT EXISTS clients (
   favorite INTEGER NOT NULL DEFAULT 0,
   status TEXT NOT NULL DEFAULT 'attivo',
   profile_json TEXT NOT NULL DEFAULT '{}',
-  sync_status TEXT NOT NULL DEFAULT 'local'
+  sync_status TEXT NOT NULL DEFAULT 'local',
+  cloud_updated_at TEXT
 );
 
 CREATE TABLE IF NOT EXISTS operators (
@@ -43,7 +44,10 @@ CREATE TABLE IF NOT EXISTS operators (
   email TEXT NOT NULL DEFAULT '',
   phone TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL DEFAULT 'attivo',
-  color TEXT NOT NULL DEFAULT '#c48a97'
+  color TEXT NOT NULL DEFAULT '#c48a97',
+  member_uid TEXT NOT NULL DEFAULT '',
+  sync_status TEXT NOT NULL DEFAULT 'local',
+  cloud_updated_at TEXT
 );
 
 CREATE TABLE IF NOT EXISTS appointments (
@@ -73,7 +77,11 @@ CREATE TABLE IF NOT EXISTS appointments (
   notes TEXT NOT NULL DEFAULT '',
   history TEXT NOT NULL DEFAULT '',
   last_treatment TEXT NOT NULL DEFAULT '',
-  sync_status TEXT NOT NULL DEFAULT 'local'
+  sync_status TEXT NOT NULL DEFAULT 'local',
+  cloud_updated_at TEXT,
+  package_id TEXT NOT NULL DEFAULT '',
+  package_name TEXT NOT NULL DEFAULT '',
+  reminder_minutes INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS services (
@@ -88,7 +96,9 @@ CREATE TABLE IF NOT EXISTS services (
   operators_json TEXT NOT NULL DEFAULT '[]',
   color TEXT NOT NULL DEFAULT '#c48a97',
   active INTEGER NOT NULL DEFAULT 1,
-  meta_json TEXT NOT NULL DEFAULT '{}'
+  meta_json TEXT NOT NULL DEFAULT '{}',
+  sync_status TEXT NOT NULL DEFAULT 'local',
+  cloud_updated_at TEXT
 );
 
 CREATE TABLE IF NOT EXISTS categories (
@@ -115,7 +125,9 @@ CREATE TABLE IF NOT EXISTS products (
   price REAL NOT NULL DEFAULT 0,
   expiry TEXT NOT NULL DEFAULT '',
   photo_url TEXT NOT NULL DEFAULT '',
-  meta_json TEXT NOT NULL DEFAULT '{}'
+  meta_json TEXT NOT NULL DEFAULT '{}',
+  sync_status TEXT NOT NULL DEFAULT 'local',
+  cloud_updated_at TEXT
 );
 
 CREATE TABLE IF NOT EXISTS inventory_movements (
@@ -141,7 +153,9 @@ CREATE TABLE IF NOT EXISTS suppliers (
   phone TEXT NOT NULL DEFAULT '',
   email TEXT NOT NULL DEFAULT '',
   notes TEXT NOT NULL DEFAULT '',
-  meta_json TEXT NOT NULL DEFAULT '{}'
+  meta_json TEXT NOT NULL DEFAULT '{}',
+  sync_status TEXT NOT NULL DEFAULT 'local',
+  cloud_updated_at TEXT
 );
 
 CREATE TABLE IF NOT EXISTS settings (
@@ -203,6 +217,47 @@ CREATE TABLE IF NOT EXISTS notifications (
   tone TEXT NOT NULL DEFAULT 'info',
   read INTEGER NOT NULL DEFAULT 0
 );
+
+-- Beauty&Souls Cloud: pacchetti sedute + coda/stato sincronizzazione
+CREATE TABLE IF NOT EXISTS packages (
+  id TEXT PRIMARY KEY NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  client_id TEXT NOT NULL DEFAULT '',
+  client_name TEXT NOT NULL DEFAULT '',
+  service_id TEXT NOT NULL DEFAULT '',
+  service_name TEXT NOT NULL DEFAULT '',
+  name TEXT NOT NULL DEFAULT '',
+  total_sessions INTEGER NOT NULL DEFAULT 0,
+  used_sessions INTEGER NOT NULL DEFAULT 0,
+  remaining_sessions INTEGER NOT NULL DEFAULT 0,
+  price REAL NOT NULL DEFAULT 0,
+  purchased_at TEXT NOT NULL DEFAULT '',
+  expires_at TEXT NOT NULL DEFAULT '',
+  notes TEXT NOT NULL DEFAULT '',
+  sync_status TEXT NOT NULL DEFAULT 'local',
+  cloud_updated_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS sync_queue (
+  entity TEXT NOT NULL,
+  id TEXT NOT NULL,
+  op TEXT NOT NULL DEFAULT 'upsert',
+  payload_json TEXT,
+  base_updated_at TEXT,
+  state TEXT NOT NULL DEFAULT 'pending',
+  server_data_json TEXT,
+  server_updated_at TEXT,
+  created_at TEXT NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  last_error TEXT,
+  PRIMARY KEY (entity, id)
+);
+
+CREATE TABLE IF NOT EXISTS sync_state (
+  key TEXT PRIMARY KEY NOT NULL,
+  value TEXT NOT NULL DEFAULT ''
+);
 `;
 
 /** Elenco tabelle di dominio (utile per health-check). */
@@ -219,7 +274,10 @@ export const DOMAIN_TABLES = [
   "settings",
   "center",
   "backups",
-  "notifications"
+  "notifications",
+  "packages",
+  "sync_queue",
+  "sync_state"
 ] as const;
 
 export type DomainTable = (typeof DOMAIN_TABLES)[number];

@@ -9,6 +9,7 @@ import {
   Orbit,
   PartyPopper,
   Plug,
+  RefreshCw,
   Rocket,
   Settings,
   Shield,
@@ -23,11 +24,13 @@ import BackupCenter from "./BackupCenter";
 import AppearanceCenter from "./AppearanceCenter";
 import NotificationCenter from "./NotificationCenter";
 import IntegrationsCenter from "./IntegrationsCenter";
+import CloudSyncCenter from "./CloudSyncCenter";
 import InfoSupportCenter from "./InfoSupportCenter";
 import { startStripeCheckout } from "../utils/licenseBilling";
 
 type SettingsSection =
   | "centro"
+  | "cloud"
   | "licenza"
   | "nova"
   | "backup"
@@ -46,6 +49,7 @@ const SETTINGS_MENU: Array<{
   icon: ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 }> = [
   { id: "centro", label: "Centro", icon: Building2 },
+  { id: "cloud", label: "Beauty&Souls Cloud", icon: RefreshCw },
   { id: "licenza", label: "Licenza", icon: KeyRound },
   { id: "nova", label: "Nova", icon: Orbit },
   { id: "backup", label: "Backup", icon: Cloud },
@@ -147,6 +151,8 @@ export default function SettingsWorkspace({
           <NovaHub />
         ) : section === "centro" ? (
           <CentroAdmin />
+        ) : section === "cloud" ? (
+          <CloudSyncCenter />
         ) : section === "backup" ? (
           <BackupCenter />
         ) : section === "aspetto" ? (

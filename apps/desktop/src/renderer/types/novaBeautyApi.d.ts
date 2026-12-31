@@ -102,6 +102,71 @@ export type NovaBeautyDiaryApi = {
   delete: (id: string) => Promise<ClientIpcResult<{ id: string }>>;
 };
 
+
+export type CloudEntity =
+  | "clients"
+  | "services"
+  | "appointments"
+  | "operators"
+  | "packages"
+  | "products"
+  | "suppliers";
+
+export type CloudStatus = {
+  loggedIn: boolean;
+  email: string | null;
+  uid: string | null;
+  baseUrl: string;
+  lastSyncAt: string | null;
+  pendingCount: number;
+  conflictCount: number;
+  errorCount: number;
+  syncing: boolean;
+  lastError: string | null;
+  sessionPersisted: boolean;
+};
+
+export type CloudSyncSummary = {
+  pushed: number;
+  pulled: number;
+  conflicts: number;
+  errors: number;
+  skippedPending: number;
+  serverTime: string | null;
+};
+
+export type CloudConflict = {
+  entity: CloudEntity;
+  id: string;
+  op: "upsert" | "delete";
+  state: "pending" | "conflict" | "error";
+  label: string;
+  localData: Record<string, unknown> | null;
+  serverData: Record<string, unknown> | null;
+  serverUpdatedAt: string | null;
+  attempts: number;
+  lastError: string | null;
+};
+
+export type NovaBeautyCloudApi = {
+  status: () => Promise<ClientIpcResult<CloudStatus>>;
+  login: (input: {
+    email: string;
+    password: string;
+    baseUrl?: string;
+  }) => Promise<ClientIpcResult<CloudStatus>>;
+  logout: () => Promise<ClientIpcResult<CloudStatus>>;
+  syncNow: () => Promise<
+    ClientIpcResult<{ summary: CloudSyncSummary; status: CloudStatus }>
+  >;
+  conflicts: () => Promise<ClientIpcResult<CloudConflict[]>>;
+  resolveConflict: (input: {
+    entity: CloudEntity;
+    id: string;
+    choice: "cloud" | "local";
+  }) => Promise<ClientIpcResult<CloudStatus>>;
+};
+
 export type NovaBeautyApi = {
   clients: NovaBeautyClientsApi;
   appointments: NovaBeautyAppointmentsApi;
@@ -110,6 +175,7 @@ export type NovaBeautyApi = {
   suppliers: NovaBeautySuppliersApi;
   studio: NovaBeautyStudioApi;
   diary: NovaBeautyDiaryApi;
+  cloud: NovaBeautyCloudApi;
 };
 
 export type NbLocalApi = {
@@ -121,6 +187,7 @@ export type NbLocalApi = {
   suppliers?: NovaBeautySuppliersApi;
   studio?: NovaBeautyStudioApi;
   diary?: NovaBeautyDiaryApi;
+  cloud?: NovaBeautyCloudApi;
 };
 
 declare global {
