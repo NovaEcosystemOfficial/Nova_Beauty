@@ -1,7 +1,7 @@
 # Beauty&Souls Cloud — sincronizzazione desktop
 
 Collegamento del gestionale desktop (Electron + SQLite) all'account
-Beauty&Souls della PWA. Da **Impostazioni → Beauty&Souls Cloud** si accede
+Beauty&Souls della PWA. Da **Impostazioni → Account** (prima voce, pannello **Account Beauty&Souls Cloud**) si accede
 con email e password dell'account e i dati si sincronizzano in entrambe le
 direzioni: automaticamente ogni 60 secondi, subito dopo l'accesso, e con il
 pulsante **Sincronizza ora**.
@@ -175,3 +175,23 @@ Tools ("Desktop development with C++"). In alternativa, prima di
   Se `npm install` era già stato fatto prima di questo fix, basta `npm run rebuild:native` e riavviare. SQLite va considerato funzionante solo quando il log main dice `DataEngine ready` e una creazione cliente/appuntamento riesce.
 - **Finestra**: dimensioni adattate all'area utile dello schermo (`screen.getPrimaryDisplay().workAreaSize`), mai oltre il display (schermo 1536x864 incluso), centrata.
 - **Data reale**: agenda e header usano la data/ora correnti; `dayOffset` è calcolato da `dateIso` rispetto a oggi, niente più 5 agosto 2026 fisso.
+
+
+## Aggiornare il PC e trovare il login
+
+Il login è la **prima voce** delle Impostazioni: **Account**. Le vecchie
+sezioni Nova/Integrazioni e le card demo sono state rimosse: il cloud
+reale è l'Account Beauty&Souls Cloud qui sopra.
+
+```powershell
+cd C:\project\beautysouls_desktop
+git checkout feature/beautysouls-desktop-cloud
+git pull
+cd apps\desktop
+npm install
+npm run rebuild:native
+npm run dev
+```
+
+Verifica nei log `DataEngine ready`, poi apri **Impostazioni → Account** e
+accedi con email e password della titolare.

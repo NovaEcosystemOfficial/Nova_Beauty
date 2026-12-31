@@ -29,10 +29,10 @@ function resolvePreloadPath(): string {
   ];
   const found = candidates.find((p) => existsSync(p));
   if (!found) {
-    console.error("[NovaBeauty] preload non trovato. Candidati:", candidates);
+    console.error("[Beauty&Souls] preload non trovato. Candidati:", candidates);
     return candidates[0];
   }
-  console.info("[NovaBeauty] preload:", found);
+  console.info("[Beauty&Souls] preload:", found);
   return found;
 }
 
@@ -58,11 +58,11 @@ function bootstrapLocalDataEngine(): void {
 
     if (status.ready) {
       console.info(
-        `[NovaBeauty] DataEngine ready · ${status.tables.length}/${status.expectedTables.length} tables · ${status.dbPath}`
+        `[Beauty&Souls] DataEngine ready · ${status.tables.length}/${status.expectedTables.length} tables · ${status.dbPath}`
       );
     }
   } catch (error) {
-    console.error("[NovaBeauty] DataEngine init failed:", error);
+    console.error("[Beauty&Souls] DataEngine init failed:", error);
   }
 
   try {
@@ -75,11 +75,11 @@ function bootstrapLocalDataEngine(): void {
     registerDiaryIpcHandlers();
     registerCloudIpcHandlers();
     console.info(
-      `[NovaBeauty] IPC registrato (appointments + clients + services + inventory + suppliers + studio + diary + cloud)` +
+      `[Beauty&Souls] IPC registrato (appointments + clients + services + inventory + suppliers + studio + diary + cloud)` +
         (engineReady ? "" : " · DB non ready: i create restituiranno l'errore repository")
     );
   } catch (error) {
-    console.error("[NovaBeauty] Registrazione IPC fallita:", error);
+    console.error("[Beauty&Souls] Registrazione IPC fallita:", error);
   }
 }
 
@@ -95,7 +95,7 @@ function createWindow(): void {
     minHeight: Math.min(720, workArea.height),
     center: true,
     show: false,
-    title: "NovaBeauty",
+    title: "Beauty&Souls",
     backgroundColor: "#F7F2F4",
     autoHideMenuBar: true,
     webPreferences: {
@@ -107,7 +107,7 @@ function createWindow(): void {
   });
 
   mainWindow.webContents.on("preload-error", (_event, preloadPath, error) => {
-    console.error("[NovaBeauty] preload-error:", preloadPath, error);
+    console.error("[Beauty&Souls] preload-error:", preloadPath, error);
   });
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {

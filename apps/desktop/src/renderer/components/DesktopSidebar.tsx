@@ -64,12 +64,12 @@ export default function DesktopSidebar({ active, onNavigate }: DesktopSidebarPro
   return (
     <aside className="nb-sidebar">
       <div className="nb-sidebarTop">
-        <div className="nb-sidebarBrand" aria-label="NovaBeauty Desktop">
+        <div className="nb-sidebarBrand" aria-label="Beauty&Souls Desktop">
           <div className="nb-sidebarLogo" aria-hidden="true">
             <span>N</span>
           </div>
           <div className="nb-sidebarBrandText">
-            <div className="nb-brandName">NovaBeauty</div>
+            <div className="nb-brandName">Beauty&Souls</div>
             <div className="nb-brandSub">Gestionale studio</div>
           </div>
         </div>

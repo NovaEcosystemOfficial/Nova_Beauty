@@ -10776,7 +10776,7 @@ input {
   color: var(--nb-lavender);
 }
 
-.nb-novaAppIcon.tone-atlas {
+.nb-novaAppIcon.tone-removed {
   background: color-mix(in srgb, var(--nb-mint) 20%, var(--nb-elevated));
   color: var(--nb-mint);
 }
@@ -11053,18 +11053,18 @@ input {
   color: var(--nb-subtle);
 }
 
-.nb-novaAtlasDialog {
+.nb-removedSectionDialog {
   width: min(480px, calc(100vw - 32px));
 }
 
-.nb-novaAtlasForm {
+.nb-removedSectionForm {
   display: flex;
   flex-direction: column;
   gap: 12px;
   margin: 8px 0 4px;
 }
 
-.nb-novaAtlasModes {
+.nb-removedSectionModes {
   margin: 0;
   padding: 12px;
   border-radius: 12px;
@@ -11075,7 +11075,7 @@ input {
   gap: 8px;
 }
 
-.nb-novaAtlasModes legend {
+.nb-removedSectionModes legend {
   padding: 0 4px;
   font-size: 11px;
   font-weight: 750;
@@ -11084,7 +11084,7 @@ input {
   color: var(--nb-subtle);
 }
 
-.nb-novaAtlasRadio {
+.nb-removedSectionRadio {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -11093,7 +11093,7 @@ input {
   cursor: pointer;
 }
 
-.nb-novaAtlasTestMsg {
+.nb-removedSectionTestMsg {
   margin: 0;
   padding: 10px 12px;
   border-radius: 10px;

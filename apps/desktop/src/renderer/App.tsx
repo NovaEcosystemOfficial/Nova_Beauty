@@ -57,7 +57,7 @@ function AppShell() {
       case "settings":
         return "Impostazioni";
       default:
-        return "NovaBeauty Desktop";
+        return "Beauty&Souls Desktop";
     }
   }, [active]);
 

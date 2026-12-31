@@ -54,7 +54,7 @@ function engineUnavailable<T>(): ClientIpcResult<T> {
   return {
     ok: false,
     code: "ENGINE_UNAVAILABLE",
-    message: "Motore dati fornitori non connesso. Avvia NovaBeauty con Electron (npm run dev)."
+    message: "Motore dati fornitori non connesso. Avvia Beauty&Souls con Electron (npm run dev)."
   };
 }
 

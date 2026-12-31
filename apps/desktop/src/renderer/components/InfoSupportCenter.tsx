@@ -36,7 +36,7 @@ const DOCS = ["Guide", "FAQ", "Primi passi", "Tutorial", "Centro assistenza"];
 const NOVA_WEB_URL = "https://novaweb-nu.vercel.app/";
 const SUPPORT_EMAIL = "fabiodigitalstudio.dev@gmail.com";
 const GITHUB_ISSUES_URL = "https://github.com/NovaEcosystemOfficial/NovaBeauty/issues";
-const SUPPORT_MAILTO = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Richiesta supporto NovaBeauty")}`;
+const SUPPORT_MAILTO = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Richiesta supporto Beauty&Souls")}`;
 
 const openExternal = (url: string) => {
   window.open(url, "_blank", "noopener,noreferrer");
@@ -53,10 +53,10 @@ const ROADMAP = {
     "Report",
     "Backup",
     "Studio Styles",
-    "Notification Center",
-    "Integrazioni"
+    "Notifiche",
+    "Account Beauty&Souls Cloud"
   ],
-  sviluppo: ["Atlas", "NovaBeauty Staff", "Marketplace"],
+  sviluppo: ["Beauty&Souls Dipendenti", "Promemoria automatici"],
   prossimo: ["Prenotazione Online", "Gift Card", "WhatsApp Business", "Google Calendar"]
 };
 
@@ -87,7 +87,7 @@ export default function InfoSupportCenter() {
         <div>
           <h2 className="nb-infoTitle">Informazioni &amp; Supporto</h2>
           <p className="nb-infoSub">
-            Tutto ciò che riguarda NovaBeauty e il supporto del tuo centro.
+            Tutto ciò che riguarda Beauty&Souls e il supporto del tuo centro.
           </p>
         </div>
       </header>
@@ -251,7 +251,7 @@ export default function InfoSupportCenter() {
           <div>
             <h3 className="nb-infoSuggestTitle">Suggerisci una funzione</h3>
             <p>
-              Ogni nuova funzione di NovaBeauty nasce anche dalle idee dei nostri clienti.
+              Ogni nuova funzione di Beauty&Souls nasce anche dalle idee dei nostri clienti.
             </p>
           </div>
           <button type="button" className="nb-infoSuggestBtn" disabled title="Disponibile a breve">
@@ -267,7 +267,7 @@ export default function InfoSupportCenter() {
           <div>
             <h3 className="nb-infoCardTitle">Segnala un bug</h3>
             <p className="nb-infoCardDesc">
-              Hai trovato un problema? Aiutaci a migliorare NovaBeauty.
+              Hai trovato un problema? Aiutaci a migliorare Beauty&Souls.
             </p>
           </div>
           <button
@@ -300,7 +300,7 @@ export default function InfoSupportCenter() {
         {/* 8 · Thanks */}
         <article className="nb-infoThanks">
           <Heart className="nb-infoThanksHeart" aria-hidden={true} />
-          <h3 className="nb-infoThanksTitle">Grazie per aver scelto NovaBeauty.</h3>
+          <h3 className="nb-infoThanksTitle">Grazie per aver scelto Beauty&Souls.</h3>
           <p className="nb-infoThanksText">
             Ogni aggiornamento nasce con l&apos;obiettivo di aiutare il tuo centro estetico a
             crescere.

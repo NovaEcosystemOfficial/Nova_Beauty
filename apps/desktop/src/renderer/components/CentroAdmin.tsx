@@ -116,9 +116,9 @@ function initialsFromName(name: string): string {
   return `${parts[0][0] ?? ""}${parts[1][0] ?? ""}`.toUpperCase();
 }
 
-/** Dati demo condivisibili in futuro con NovaBeauty Staff (PWA). */
+/** Dati demo condivisibili in futuro con Beauty&Souls Dipendenti (PWA). */
 const STUDIO = {
-  name: "NovaBeauty Milano Centro",
+  name: "Beauty&Souls Milano Centro",
   owner: "Fabio Nova",
   license: "Community Edition",
   openedAt: "12 gennaio 2020",
@@ -140,8 +140,7 @@ const OWNER = {
     "invitare operatori",
     "eliminare operatori",
     "gestire licenza",
-    "configurare Atlas",
-    "configurare Nova Hub"
+    "gestire account cloud"
   ]
 };
 
@@ -229,9 +228,7 @@ const PERMISSIONS: PermissionItem[] = [
   { id: "cabine", label: "Cabine", group: "Studio" },
   { id: "operatori", label: "Operatori", group: "Studio" },
   { id: "studio", label: "Studio", group: "Studio" },
-  { id: "nova_hub", label: "Nova Hub", group: "Ecosistema" },
-  { id: "atlas", label: "Atlas", group: "Ecosistema" },
-  { id: "impostazioni", label: "Impostazioni", group: "Ecosistema" }
+  { id: "impostazioni", label: "Impostazioni", group: "Studio" }
 ];
 
 const SMART_ALERTS = [
@@ -398,7 +395,7 @@ export default function CentroAdmin() {
           <div className="nb-centroEyebrow">Amministrazione</div>
           <h2 className="nb-centroTitle">Il tuo Centro</h2>
           <p className="nb-centroSub">
-            Identità del centro estetico, proprietario, team e accessi NovaBeauty Staff.
+            Identità del centro estetico, proprietario, team e accessi Beauty&Souls Dipendenti.
             Struttura pronta per la sync futura con la PWA.
           </p>
         </div>
@@ -496,7 +493,7 @@ export default function CentroAdmin() {
         <SectionLabel
           id="centro-team"
           title="Team"
-          caption="Operatori del centro · dati predisposti per NovaBeauty Staff"
+          caption="Operatori del centro · dati predisposti per Beauty&Souls Dipendenti"
         />
         <div className="nb-centroTeamGrid">
           {team.map((m) => (
@@ -628,18 +625,18 @@ export default function CentroAdmin() {
         </article>
       </section>
 
-      {/* 6 · NovaBeauty Staff */}
+      {/* 6 · Beauty&Souls Dipendenti */}
       <section className="nb-centroSection" aria-labelledby="centro-staff">
-        <SectionLabel id="centro-staff" title="NovaBeauty Staff" />
+        <SectionLabel id="centro-staff" title="Beauty&Souls Dipendenti" />
         <article className="nb-centroStaffCard">
           <div className="nb-centroStaffIntro">
             <div className="nb-centroStaffIcon" aria-hidden={true}>
               <Smartphone />
             </div>
             <div>
-              <h3 className="nb-centroStaffTitle">NovaBeauty Staff</h3>
+              <h3 className="nb-centroStaffTitle">Beauty&Souls Dipendenti</h3>
               <p className="nb-centroStaffText">
-                Ogni operatore può installare NovaBeauty Staff sul proprio smartphone. Desktop
+                Ogni operatore può installare Beauty&Souls Dipendenti sul proprio smartphone. Desktop
                 gestisce accessi e sync futura con la PWA.
               </p>
             </div>
@@ -1089,7 +1086,7 @@ function InviteWizard({ onClose }: { onClose: () => void }) {
             <div className="nb-centroWizardInvite">
               <CalendarDays className="nb-centroWizardInviteIcon" aria-hidden={true} />
               <p>
-                Invito demo a <strong>{email || "email@…"}</strong> per accedere a NovaBeauty Staff
+                Invito demo a <strong>{email || "email@…"}</strong> per accedere a Beauty&Souls Dipendenti
                 e all&apos;agenda del centro.
               </p>
               <ul>

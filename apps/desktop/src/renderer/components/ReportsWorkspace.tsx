@@ -310,7 +310,7 @@ export default function ReportsWorkspace() {
 
   const onExportPdf = () => {
     exportReportPdf({
-      title: "NovaBeauty · Report Center",
+      title: "Beauty&Souls · Report Center",
       meta,
       filename: `Report_${stamp}.pdf`,
       sections: [

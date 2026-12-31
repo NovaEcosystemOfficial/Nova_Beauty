@@ -32,7 +32,7 @@ export const OFFICIAL_STUDIO_STYLES: StudioStyleDefinition[] = [
   {
     id: "nova-pink",
     name: "Nova Pink",
-    description: "Il design originale NovaBeauty.",
+    description: "Il design originale Beauty&Souls.",
     primary: "#c48a97",
     secondary: "#eac7cf",
     sidebar: "#ffffff",

@@ -6,9 +6,7 @@ import {
   Cloud,
   Info,
   KeyRound,
-  Orbit,
   PartyPopper,
-  Plug,
   RefreshCw,
   Rocket,
   Settings,
@@ -18,12 +16,10 @@ import {
 import clsx from "clsx";
 import { useCallback, useEffect, useState, type ComponentType, type ReactNode } from "react";
 import FounderCeremony from "./FounderCeremony";
-import NovaHub from "./NovaHub";
 import CentroAdmin from "./CentroAdmin";
 import BackupCenter from "./BackupCenter";
 import AppearanceCenter from "./AppearanceCenter";
 import NotificationCenter from "./NotificationCenter";
-import IntegrationsCenter from "./IntegrationsCenter";
 import CloudSyncCenter from "./CloudSyncCenter";
 import InfoSupportCenter from "./InfoSupportCenter";
 import { startStripeCheckout } from "../utils/licenseBilling";
@@ -32,11 +28,9 @@ type SettingsSection =
   | "centro"
   | "cloud"
   | "licenza"
-  | "nova"
   | "backup"
   | "aspetto"
   | "notifiche"
-  | "integrazioni"
   | "informazioni";
 
 export type SettingsDeepLink = "centro" | "notifiche";
@@ -48,14 +42,12 @@ const SETTINGS_MENU: Array<{
   label: string;
   icon: ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 }> = [
+  { id: "cloud", label: "Account", icon: RefreshCw },
   { id: "centro", label: "Centro", icon: Building2 },
-  { id: "cloud", label: "Beauty&Souls Cloud", icon: RefreshCw },
   { id: "licenza", label: "Licenza", icon: KeyRound },
-  { id: "nova", label: "Nova", icon: Orbit },
   { id: "backup", label: "Backup", icon: Cloud },
   { id: "aspetto", label: "Studio Styles", icon: Sparkles },
   { id: "notifiche", label: "Notifiche", icon: Bell },
-  { id: "integrazioni", label: "Integrazioni", icon: Plug },
   { id: "informazioni", label: "Informazioni", icon: Info }
 ];
 
@@ -66,7 +58,7 @@ export default function SettingsWorkspace({
   focusToken?: number;
   focusSection?: SettingsDeepLink;
 }) {
-  const [section, setSection] = useState<SettingsSection>("centro");
+  const [section, setSection] = useState<SettingsSection>("cloud");
   const [licenseView, setLicenseView] = useState<LicenseView>("status");
   const [ceremonyActive, setCeremonyActive] = useState(false);
   const [isFounderDemo, setIsFounderDemo] = useState(false);
@@ -106,7 +98,7 @@ export default function SettingsWorkspace({
           <Settings className="nb-setMenuIcon" aria-hidden={true} />
           <div>
             <div className="nb-setMenuTitle">Impostazioni</div>
-            <div className="nb-setMenuSub">Preferenze studio · demo</div>
+            <div className="nb-setMenuSub">Account, centro e preferenze</div>
           </div>
         </div>
         <nav className="nb-setMenuList" aria-label="Menu impostazioni">
@@ -133,7 +125,7 @@ export default function SettingsWorkspace({
           })}
         </nav>
         <div className="nb-setMenuFoot">
-          License Center pronto per collegamento futuro — nessuna logica attiva.
+          Account Beauty&Souls Cloud: accedi per sincronizzare desktop e telefono.
         </div>
       </aside>
 
@@ -147,8 +139,6 @@ export default function SettingsWorkspace({
             ceremonyActive={ceremonyActive}
             onSimulateFounder={startCeremony}
           />
-        ) : section === "nova" ? (
-          <NovaHub />
         ) : section === "centro" ? (
           <CentroAdmin />
         ) : section === "cloud" ? (
@@ -159,8 +149,6 @@ export default function SettingsWorkspace({
           <AppearanceCenter />
         ) : section === "notifiche" ? (
           <NotificationCenter />
-        ) : section === "integrazioni" ? (
-          <IntegrationsCenter />
         ) : section === "informazioni" ? (
           <InfoSupportCenter />
         ) : null}
@@ -234,7 +222,7 @@ function LicenseStatusView({
           <KeyRound className="nb-licHeaderIconSvg" />
         </div>
         <div>
-          <h2 className="nb-licTitle">NovaBeauty License Center</h2>
+          <h2 className="nb-licTitle">Beauty&Souls License Center</h2>
           <p className="nb-licSubtitle">
             Gestisci il tuo piano e scopri tutte le funzionalità disponibili.
           </p>
@@ -247,7 +235,7 @@ function LicenseStatusView({
             <Sparkles className="nb-licFounderPermanentIcon" aria-hidden={true} />
             Founder
           </span>
-          <p className="nb-licFounderPermanentText">Grazie per aver creduto in NovaBeauty.</p>
+          <p className="nb-licFounderPermanentText">Grazie per aver creduto in Beauty&Souls.</p>
         </div>
       ) : null}
 
@@ -564,7 +552,7 @@ function FounderView({ onBack, isFounderDemo }: { onBack: () => void; isFounderD
             <Sparkles className="nb-licFounderPermanentIcon" aria-hidden={true} />
             Founder
           </span>
-          <p className="nb-licFounderPermanentText">Grazie per aver creduto in NovaBeauty.</p>
+          <p className="nb-licFounderPermanentText">Grazie per aver creduto in Beauty&Souls.</p>
         </div>
       ) : null}
 
@@ -576,7 +564,7 @@ function FounderView({ onBack, isFounderDemo }: { onBack: () => void; isFounderD
           <div>
             <div className="nb-licFounderEyebrow">Founder Edition</div>
             <h2 className="nb-licFounderTitle">
-              Grazie per aver creduto in NovaBeauty fin dall&apos;inizio.
+              Grazie per aver creduto in Beauty&Souls fin dall&apos;inizio.
             </h2>
             <p className="nb-licFounderText">
               Vista demo della conferma Founder — nessun pagamento reale in questo sprint.

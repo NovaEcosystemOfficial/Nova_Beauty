@@ -56,7 +56,7 @@ const STUDIO_STYLES: StudioStyle[] = OFFICIAL_STUDIO_STYLES.map((s) => ({
   dark: s.dark
 }));
 
-const ECOSYSTEM_APPS = ["NovaBeauty", "NovaDocs", "NovaPromo"];
+const ECOSYSTEM_APPS = ["Beauty&Souls Desktop", "Beauty&Souls Telefono"];
 
 const LOGIN_ASSETS_KEY = "nb-studio-login-assets-v1";
 
@@ -400,7 +400,7 @@ export default function AppearanceCenter() {
       await new Promise((r) => window.setTimeout(r, 280));
       setSyncProgress(p);
     }
-    // TODO: sincronizzazione reale Studio Style via Nova Cloud verso NovaBeauty / NovaDocs / NovaPromo
+    // Lo stile resta locale finché non viene sincronizzato dall’Account Beauty&Souls Cloud.
     const msg = await syncStudioStyleToEcosystem();
     setSyncing(false);
     pushToast(msg);
@@ -461,7 +461,7 @@ export default function AppearanceCenter() {
         <div className="nb-ssMockMain">
           <header>
             <div>
-              <small>NovaBeauty</small>
+              <small>Beauty&Souls</small>
               <h4>Dashboard</h4>
             </div>
             <button type="button" className="nb-ssMockCta">
@@ -881,8 +881,7 @@ export default function AppearanceCenter() {
               <span className="nb-ssProBadge">PRO</span>
             </div>
             <p className="nb-ssEcoText">
-              Con Nova PRO il tuo Studio Style verrà applicato automaticamente a tutte le
-              applicazioni dell&apos;Ecosistema Nova.
+              Lo Studio Style personalizza questo desktop. La sincronizzazione dei dati avviene dall’Account Beauty&Souls Cloud.
             </p>
             <div className="nb-ssEcoApps">
               {ECOSYSTEM_APPS.map((app) => (
@@ -891,7 +890,7 @@ export default function AppearanceCenter() {
             </div>
             <button type="button" className="nb-ssEcoBtn" onClick={onSyncEcosystem} disabled={syncing}>
               <Orbit className="nb-ssIcon" aria-hidden={true} />
-              Sincronizza Ecosistema
+              Applica stile
             </button>
           </article>
         </div>
@@ -956,10 +955,10 @@ export default function AppearanceCenter() {
           <button type="button" className="nb-dialogBackdrop" aria-label="Chiudi" disabled={syncing} />
           <div className="nb-dialogCard" role="dialog" aria-labelledby="ss-sync-title">
             <h3 id="ss-sync-title" className="nb-dialogTitle">
-              Sincronizzazione Ecosistema
+              Applicazione stile
             </h3>
             <p className="nb-dialogSub">
-              Distribuzione Studio Style a NovaBeauty, NovaDocs e NovaPromo…
+              Applicazione dello Studio Style a questo desktop…
             </p>
             <div className="nb-ssSyncTrack" aria-hidden={true}>
               <div className="nb-ssSyncFill" style={{ width: `${syncProgress}%` }} />

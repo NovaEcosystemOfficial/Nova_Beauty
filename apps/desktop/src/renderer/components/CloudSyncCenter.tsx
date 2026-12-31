@@ -83,7 +83,7 @@ export default function CloudSyncCenter() {
     return (
       <div className="nb-cloud">
         <div className="nb-cloudCard">
-          <h2 className="nb-cloudTitle">Beauty&Souls Cloud</h2>
+          <h2 className="nb-cloudTitle">Account Beauty&Souls Cloud</h2>
           <p className="nb-cloudMuted">
             Collegamento cloud non disponibile in questa anteprima: apri il
             gestionale desktop per accedere e sincronizzare.
@@ -181,7 +181,7 @@ export default function CloudSyncCenter() {
             <Cloud aria-hidden={true} />
           </span>
           <div>
-            <h2 className="nb-cloudTitle">Beauty&Souls Cloud</h2>
+            <h2 className="nb-cloudTitle">Account Beauty&Souls Cloud</h2>
             <p className="nb-cloudMuted">
               Sincronizza clienti, agenda, servizi, pacchetti, magazzino e
               fornitori con il tuo account Beauty&Souls. Senza connessione i

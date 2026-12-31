@@ -103,7 +103,7 @@ export default function DesktopHeader({
       <header className="nb-header">
         <div className="nb-headerLeft">
           <nav className="nb-breadcrumb" aria-label="Breadcrumb">
-            <span className="nb-breadcrumbRoot">NovaBeauty</span>
+            <span className="nb-breadcrumbRoot">Beauty&Souls</span>
             <ChevronRight className="nb-breadcrumbSep" aria-hidden={true} />
             <span className="nb-breadcrumbCurrent">{pageTitle}</span>
           </nav>
@@ -312,7 +312,7 @@ export default function DesktopHeader({
             aria-labelledby="nb-logout-title"
           >
             <h2 className="nb-dialogTitle" id="nb-logout-title">
-              Vuoi uscire da NovaBeauty?
+              Vuoi uscire da Beauty&Souls?
             </h2>
             <div className="nb-dialogActions" style={{ marginTop: 18 }}>
               <button type="button" className="nb-ghostBtn" onClick={() => setLogoutOpen(false)}>

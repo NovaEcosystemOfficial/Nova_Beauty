@@ -371,7 +371,7 @@ function CeremonyReveal({
           <p className="nb-ceremonyBody">
             Grazie per essere uno dei primi
             <strong> 100 centri estetici </strong>
-            ad aver creduto in NovaBeauty.
+            ad aver creduto in Beauty&Souls.
           </p>
           <p className="nb-ceremonyBody soft">
             Il tuo supporto contribuirà a costruire il futuro del progetto.

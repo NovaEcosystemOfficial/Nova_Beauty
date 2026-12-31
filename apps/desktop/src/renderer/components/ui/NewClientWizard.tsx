@@ -234,7 +234,7 @@ export default function NewClientWizard() {
                 </span>
               </button>
               <p className="nb-centroWizardNote">
-                In produzione la foto arriverà dalla PWA NovaBeauty Staff. Qui simuliamo solo il
+                In produzione la foto arriverà dalla PWA Beauty&Souls Dipendenti. Qui simuliamo solo il
                 collegamento.
               </p>
             </div>

@@ -160,7 +160,7 @@ const CLOUD_LABEL: Record<CloudBadge, string> = {
  * TODO: verifica licenza
  * TODO: refresh dati cloud
  */
-async function refreshNovaCloudStatus(): Promise<{
+async function refreshCloudStatus(): Promise<{
   ok: true;
   badge: CloudBadge;
   lastSync: string;
@@ -170,8 +170,8 @@ async function refreshNovaCloudStatus(): Promise<{
   return {
     ok: true,
     badge: "sincronizzato",
-    lastSync: "Adesso · demo",
-    message: "Connessione Nova Cloud verificata."
+    lastSync: "Verifica dall’Account Beauty&Souls Cloud",
+    message: "Usa Impostazioni → Account per login e sincronizzazione reale."
   };
 }
 
@@ -276,7 +276,7 @@ export default function BackupCenter() {
     // TODO: verifica sincronizzazione
     // TODO: verifica licenza
     // TODO: refresh dati cloud
-    const result = await refreshNovaCloudStatus();
+    const result = await refreshCloudStatus();
     setCloudBadge(result.badge);
     setCloudLastSync(result.lastSync);
     setCloudRefreshing(false);
@@ -292,7 +292,7 @@ export default function BackupCenter() {
         <div>
           <h2 className="nb-backupTitle">Backup Center</h2>
           <p className="nb-backupSub">
-            Proteggi i dati del centro con backup locali e Nova Cloud. Solo UI demo —
+            Proteggi i dati del centro con backup locali. La sincronizzazione reale è in Impostazioni → Account —
             nessun salvataggio reale.
           </p>
         </div>

@@ -64,7 +64,7 @@ function engineUnavailable<T>(): ClientIpcResult<T> {
     ok: false,
     code: "ENGINE_UNAVAILABLE",
     message:
-      "Motore dati locale non connesso. Avvia NovaBeauty con Electron (npm run dev), non dal solo browser."
+      "Motore dati locale non connesso. Avvia Beauty&Souls con Electron (npm run dev), non dal solo browser."
   };
 }
 

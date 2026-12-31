@@ -206,7 +206,7 @@ const STAFF_CHANNELS: NotifItem[] = [
   {
     id: "p1",
     title: "Push Notification",
-    description: "Avvisi su NovaBeauty Staff.",
+    description: "Avvisi su Beauty&Souls Dipendenti.",
     icon: Smartphone,
     defaultOn: false,
     comingSoon: true
@@ -384,7 +384,7 @@ export default function NotificationCenter() {
             <div>
               <h3 className="nb-ncSectionTitle">Smart Alerts</h3>
               <p className="nb-ncSectionCap">
-                NovaBeauty monitora automaticamente l&apos;attività del centro.
+                Beauty&Souls monitora automaticamente l&apos;attività del centro.
               </p>
             </div>
             <span className="nb-ncAiBadge">
@@ -438,7 +438,7 @@ export default function NotificationCenter() {
             ))}
           </ChannelGroup>
 
-          <ChannelGroup title="NovaBeauty Staff">
+          <ChannelGroup title="Beauty&Souls Dipendenti">
             {STAFF_CHANNELS.map((item) => (
               <NotifRow
                 key={item.id}
